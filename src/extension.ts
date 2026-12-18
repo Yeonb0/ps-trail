@@ -72,9 +72,10 @@ export function activate(ctx: vscode.ExtensionContext): void {
       const result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'solved.ac 연결 확인 중' }, () => checkSolvedConnection())
       const log = solvedLog()
       log.appendLine(`[${new Date().toLocaleTimeString()}] 연결 확인 : ${result.url}`)
-      log.appendLine(`  키 ${result.usedKey ? `사용 (헤더 ${result.headerName})` : '없음'} → ${result.message}`)
+      const mode = (await context.secrets.get(TokenSecret)) ? 'OAuth 로그인' : (await context.secrets.get(SolvedSecret)) ? '예전 API 키 (로그인 안 됨)' : '없음 (로그인 안 됨)'
+      log.appendLine(`  인증 : ${mode} → ${result.message}`)
       log.show(true)
-      const text = `solved.ac ${result.ok ? '연결됨' : '연결 실패'} (키 ${result.usedKey ? `사용, 헤더 ${result.headerName}` : '없음'}) : ${result.message}`
+      const text = `solved.ac ${result.ok ? '연결됨' : '연결 실패'} (인증 : ${mode}) : ${result.message}${mode.includes('로그인 안 됨') ? ' → PS Trail : solved.ac 로그인 을 실행하세요' : ''}`
       if (result.ok) void vscode.window.showInformationMessage(text)
       else void vscode.window.showErrorMessage(text)
     })),
