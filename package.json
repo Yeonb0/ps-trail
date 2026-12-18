@@ -4,7 +4,6 @@
   "description": "solved.ac 연동 저지의 문제를 열고, 예제를 돌리고, 풀이 과정을 기록하는 VS Code 확장",
   "version": "0.0.1",
   "publisher": "yeonb0",
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/Yeonb0/ps-trail.git"
@@ -51,7 +50,7 @@
     "watch": "node scripts/build.mjs --watch",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "package": "node scripts/build.mjs --production && vsce package --no-dependencies"
+    "package": "node scripts/build.mjs --production && vsce package --no-dependencies --skip-license"
   },
   "dependencies": {
     "cheerio": "^1.2.0"
