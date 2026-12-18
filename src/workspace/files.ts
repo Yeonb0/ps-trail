@@ -5,6 +5,13 @@ import type { ProblemRef } from '../core/problemRef'
 import type { LanguageDef } from '../languages/registry'
 
 export const DefaultTemplates: Record<string, string> = {
+  c: `#include <stdio.h>
+
+int main(void) {
+
+  return 0;
+}
+`,
   cpp: `#include <bits/stdc++.h>
 using namespace std;
 
@@ -17,6 +24,77 @@ int main() {
 `,
   py: `import sys
 input = sys.stdin.readline
+
+`,
+  java: `import java.io.*;
+import java.util.*;
+
+public class Main {
+  public static void main(String[] args) throws IOException {
+    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+    StringBuilder sb = new StringBuilder();
+
+    System.out.print(sb);
+  }
+}
+`,
+  kotlin: `import java.io.*
+
+fun main() {
+  val br = BufferedReader(InputStreamReader(System.\`in\`))
+  val sb = StringBuilder()
+
+  print(sb)
+}
+`,
+  rust: `use std::io::{self, Read, Write};
+
+fn main() {
+  let mut input = String::new();
+  io::stdin().read_to_string(&mut input).unwrap();
+  let mut it = input.split_ascii_whitespace();
+  let mut out = io::BufWriter::new(io::stdout().lock());
+
+  out.flush().unwrap();
+}
+`,
+  go: `package main
+
+import (
+  "bufio"
+  "fmt"
+  "os"
+)
+
+func main() {
+  reader := bufio.NewReader(os.Stdin)
+  writer := bufio.NewWriter(os.Stdout)
+  defer writer.Flush()
+
+  _ = reader
+  fmt.Fprint(writer, "")
+}
+`,
+  js: `// Windows에는 /dev/stdin이 없으므로 0 (표준 입력) 을 읽는다
+const input = require('fs').readFileSync(0, 'utf8').trim().split('\\n')
+
+`,
+  ts: `declare const require: any
+// Windows에는 /dev/stdin이 없으므로 0 (표준 입력) 을 읽는다
+const input: string[] = require('fs').readFileSync(0, 'utf8').trim().split('\\n')
+
+`,
+  cs: `using System.Text;
+
+var reader = new StreamReader(Console.OpenStandardInput());
+var sb = new StringBuilder();
+
+Console.Write(sb);
+`,
+  swift: `import Foundation
+
+`,
+  ruby: `input = $stdin.read.split
 
 `,
 }
