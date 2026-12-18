@@ -16,7 +16,9 @@
     "Other"
   ],
   "main": "dist/extension.js",
-  "activationEvents": [],
+  "activationEvents": [
+    "onWebviewPanel:psTrail.problem"
+  ],
   "contributes": {
     "commands": [
       {

@@ -85,3 +85,27 @@ export class WorkspaceEdit {}
 export class Range {}
 export const EndOfLine = { LF: 1, CRLF: 2 }
 ;(window as Record<string, unknown>).setStatusBarMessage = () => ({ dispose() {} })
+
+// 웹뷰 패널 흉내 : html과 보낸 메시지를 모은다
+export const Panels: { html: string, Posted: unknown[], title: string }[] = []
+;(window as Record<string, unknown>).createWebviewPanel = (_id: string, title: string) => {
+  const record = { html: '', Posted: [] as unknown[], title }
+  Panels.push(record)
+  const webview = {
+    cspSource: 'vscode-webview:',
+    asWebviewUri: (uri: { fsPath: string }) => ({ toString: () => `webview:${uri.fsPath}` }),
+    onDidReceiveMessage: () => ({ dispose() {} }),
+    postMessage: async (m: unknown) => { record.Posted.push(m); return true },
+    get html() { return record.html },
+    set html(value: string) { record.html = value },
+  }
+  return {
+    webview,
+    get title() { return record.title },
+    set title(value: string) { record.title = value },
+    reveal() {},
+    dispose() {},
+    onDidDispose: () => ({ dispose() {} }),
+  }
+}
+;(window as Record<string, unknown>).registerWebviewPanelSerializer = () => ({ dispose() {} })

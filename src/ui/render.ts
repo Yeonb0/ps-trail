@@ -79,7 +79,7 @@ export function renderPanelHtml(view: PanelView): string {
 <link rel="stylesheet" href="${view.styleUri}">
 <title>${escapeHtml(problem.title)}</title>
 </head>
-<body>
+<body data-ref="${escapeHtml(`B${problem.id}`)}">
 <header>
   <h1><a href="${escapeHtml(problem.url)}">${escapeHtml(problem.id)}</a> ${escapeHtml(problem.title)}</h1>
   <div class="meta">

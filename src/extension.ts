@@ -74,6 +74,18 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('psTrail.languages')) reportLanguageProblems()
     }),
+    vscode.window.registerWebviewPanelSerializer('psTrail.problem', {
+      async deserializeWebviewPanel(panel: vscode.WebviewPanel, state: unknown) {
+        const ref = (state as { ref?: string } | undefined)?.ref
+        if (!ref) {
+          panel.dispose()
+          return
+        }
+        await openProblemCommand(ref, panel)
+        // 문제를 못 열었으면 빈 탭을 남기지 않는다
+        if (!ProblemPanel.active?.owns(panel)) panel.dispose()
+      },
+    }),
     vscode.workspace.onDidSaveTextDocument((document) => {
       const panel = ProblemPanel.active
       if (panel && path.normalize(document.uri.fsPath) === path.normalize(panel.currentTarget.doc)) void panel.refreshTrail()
@@ -158,7 +170,7 @@ function tryParse(text: string): { ref?: ProblemRef, error?: string } {
   }
 }
 
-async function openProblemCommand(given?: string): Promise<void> {
+async function openProblemCommand(given?: string, restoreInto?: vscode.WebviewPanel): Promise<void> {
   const root = workspaceRoot()
   if (!root) {
     void vscode.window.showErrorMessage('PS Trail : 먼저 작업 폴더를 여세요.')
@@ -218,7 +230,12 @@ async function openProblemCommand(given?: string): Promise<void> {
     Tags: meta?.tags.map((t) => t.name),
   }, trail.memo)
 
-  await showTarget({ root, problem, file, lang, folder, doc })
+  const target = { root, problem, file, lang, folder, doc }
+  if (restoreInto) {
+    ProblemPanel.restore(context, restoreInto, target, hooks)
+    return
+  }
+  await showTarget(target)
   sidebar.refresh()
 }
 

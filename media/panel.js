@@ -1,6 +1,8 @@
 // 문제 패널 웹뷰 스크립트
 (function () {
   const vscode = acquireVsCodeApi()
+  // 다시 시작한 뒤 이 패널을 되살릴 때 쓸 문제 번호
+  vscode.setState({ ref: document.body.dataset.ref })
 
   const Badges = {
     ac: ['✅', '맞음'],

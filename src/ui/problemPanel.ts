@@ -71,6 +71,17 @@ export class ProblemPanel implements vscode.Disposable {
     return ProblemPanel.current
   }
 
+  // VS Code를 다시 시작하거나 확장이 다시 켜진 뒤 남아 있던 패널 탭을 되살린다
+  static restore(context: vscode.ExtensionContext, panel: vscode.WebviewPanel, target: PanelTarget, hooks: PanelHooks): ProblemPanel {
+    panel.webview.options = {
+      enableScripts: true,
+      localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')],
+    }
+    ProblemPanel.current?.dispose()
+    ProblemPanel.current = new ProblemPanel(context, panel, target, hooks)
+    return ProblemPanel.current
+  }
+
   static get active(): ProblemPanel | undefined {
     return ProblemPanel.current
   }
@@ -87,6 +98,10 @@ export class ProblemPanel implements vscode.Disposable {
       panel.onDidDispose(() => this.dispose()),
       panel.webview.onDidReceiveMessage((message: Incoming) => this.onMessage(message)),
     )
+  }
+
+  owns(panel: vscode.WebviewPanel): boolean {
+    return this.panel === panel
   }
 
   get currentTarget(): PanelTarget {
