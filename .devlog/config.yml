@@ -43,9 +43,8 @@ phases:
     done:
       - 검색 · 티어 표시 · 푼 문제 필터
   - id: 6
-    title: DOJ · JUNGOL · ANA + 배포
-    goal: solved.ac 연동 저지 전부에서 쓴다
+    title: 배포
+    goal: 마켓에서 설치해 쓴다 (BOJ만 지원, 12-18 결정)
     done:
-      - 저지마다 문제 3개 이상 로드 · 제출 추적
       - .vsix 설치 확인
       - 마켓 게시
