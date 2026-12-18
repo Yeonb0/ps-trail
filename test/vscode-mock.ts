@@ -80,3 +80,4 @@ export class ThemeColor {
 
 export enum OverviewRulerLane { Left = 1, Center = 2, Right = 4, Full = 7 }
 ;(window as Record<string, unknown>).createTextEditorDecorationType = () => ({ dispose() {} })
+;(workspace as Record<string, unknown>).onDidSaveTextDocument = () => ({ dispose() {} })

@@ -1,14 +1,17 @@
+import * as path from 'node:path'
 import * as vscode from 'vscode'
 import { parseProblemRef, UnsupportedJudgeError, type ProblemRef } from './core/problemRef'
 import { Boj } from './judges/boj'
 import type { Problem } from './judges/types'
 import { DefaultLanguages, getLanguage, mergeLanguages, type LanguageDef } from './languages/registry'
 import { loadProblem } from './workspace/cache'
-import { ensureProblemFile, findExistingProblemFile } from './workspace/files'
+import { tierOf } from './solvedac/client'
+import { loadTrail } from './trail/store'
+import { ensureProblemDoc, ensureProblemFile, findExistingProblemFile, findProblemFolder, legacyFolder, problemFolder, tierFolderName } from './workspace/files'
 import { DoctorPanel } from './ui/doctorPanel'
 import { ProblemPanel, type PanelHooks, type PanelTarget } from './ui/problemPanel'
 import { parseAuthHeader, setSolvedAcAuth } from './solvedac/client'
-import { createSession, type Session } from './ui/session'
+import { createSession, solvedMeta, type Session } from './ui/session'
 import { SidebarProvider } from './ui/sidebar'
 
 let context: vscode.ExtensionContext
@@ -70,6 +73,10 @@ export function activate(ctx: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('psTrail.refreshSidebar', () => sidebar.refresh()),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('psTrail.languages')) reportLanguageProblems()
+    }),
+    vscode.workspace.onDidSaveTextDocument((document) => {
+      const panel = ProblemPanel.active
+      if (panel && path.normalize(document.uri.fsPath) === path.normalize(panel.currentTarget.doc)) void panel.refreshTrail()
     }),
   )
   reportLanguageProblems()
@@ -192,13 +199,43 @@ async function openProblemCommand(given?: string): Promise<void> {
     return
   }
 
-  const preferred = config().get<string>('defaultLanguage', 'cpp')
-  const existing = findExistingProblemFile(root, ref, languages(), preferred)
-  const lang = existing?.lang ?? getLanguage(preferred, languages()) ?? languages()[0]
-  const file = existing?.path ?? (await ensureProblemFile(root, ref, lang, templateDir())).path
+  // 문제 폴더 : 이미 있으면 그대로 (티어가 바뀌어도 옮기지 않음), 없으면 solved.ac 티어로, 모르면 물어본다
+  const meta = await solvedMeta(root, ref.id)
+  let folder = await findProblemFolder(root, ref)
+  if (!folder) {
+    const tierFolder = meta ? tierFolderName(meta.level) : await askTierFolder(ref.id)
+    if (!tierFolder) return
+    folder = problemFolder(root, ref, tierFolder)
+  }
 
-  await showTarget({ root, problem, file, lang })
+  const preferred = config().get<string>('defaultLanguage', 'cpp')
+  const existing = findExistingProblemFile([folder, legacyFolder(root, ref)], ref, languages(), preferred)
+  const lang = existing?.lang ?? getLanguage(preferred, languages()) ?? languages()[0]
+  const file = existing?.path ?? (await ensureProblemFile(folder, ref, lang, templateDir())).path
+  const trail = await loadTrail(root, ref)
+  const doc = await ensureProblemDoc(folder, problem, {
+    tierLabel: meta ? tierOf(meta.level)?.label : folderTierLabel(folder),
+    Tags: meta?.tags.map((t) => t.name),
+  }, trail.memo)
+
+  await showTarget({ root, problem, file, lang, folder, doc })
   sidebar.refresh()
+}
+
+// 폴더 이름 (Gold1) → 표시용 (Gold I)
+function folderTierLabel(folder: string): string | undefined {
+  const match = /[\\/](Bronze|Silver|Gold|Platinum|Diamond|Ruby)([1-5])[\\/][^\\/]+$/.exec(folder)
+  return match ? `${match[1]} ${['', 'I', 'II', 'III', 'IV', 'V'][Number(match[2])]}` : undefined
+}
+
+// solved.ac에서 티어를 못 가져왔을 때 한 번만 묻는다
+async function askTierFolder(id: string): Promise<string | undefined> {
+  const Items = [...Array.from({ length: 30 }, (_, i) => tierFolderName(i + 1)).reverse(), 'Unrated']
+  return vscode.window.showQuickPick(Items, {
+    title: `BOJ ${id} 의 티어를 고르세요 (solved.ac에서 가져오지 못했습니다)`,
+    placeHolder: '문제 폴더 BOJ/<티어>/<번호>/ 에 쓰입니다. 나중에 티어가 바뀌어도 폴더는 옮기지 않습니다',
+    ignoreFocusOut: true,
+  })
 }
 
 async function showTarget(target: PanelTarget): Promise<void> {
@@ -210,7 +247,7 @@ async function showTarget(target: PanelTarget): Promise<void> {
 async function switchLanguage(target: PanelTarget, langId: string): Promise<void> {
   const lang = getLanguage(langId, languages())
   if (!lang || lang.id === target.lang.id) return
-  const { path: file } = await ensureProblemFile(target.root, target.problem, lang, templateDir())
+  const { path: file } = await ensureProblemFile(target.folder, target.problem, lang, templateDir())
   await showTarget({ ...target, file, lang })
 }
 

@@ -13,6 +13,9 @@ export interface PanelTarget {
   problem: Problem
   file: string
   lang: LanguageDef
+  // 문제 폴더 (BOJ/<티어>/<번호>/) 와 그 안의 README.md
+  folder: string
+  doc: string
 }
 
 export interface PanelHooks {

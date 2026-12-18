@@ -105,7 +105,7 @@ export function renderPanelHtml(view: PanelView): string {
     </div>
     <div id="hints"></div>
     <h2>메모</h2>
-    <textarea id="memo" rows="6" placeholder="풀이 생각을 적어 두세요. 마크다운 그대로 사이트 글의 풀이 과정이 됩니다."></textarea>
+    <textarea id="memo" rows="6" placeholder="풀이 생각을 적어 두세요. 문제 폴더 README.md의 풀이 부분에 저장되고, 사이트 글의 풀이 과정이 됩니다."></textarea>
     <div class="toolbar"><span id="memo-state" class="muted"></span></div>
     <div id="draft" hidden><button id="make-draft">사이트 글 초안 만들기</button></div>
   </section>

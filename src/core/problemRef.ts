@@ -39,9 +39,18 @@ export function parseProblemRef(input: string): ProblemRef | null {
   const text = input.trim()
   if (text === '') return null
 
-  // 경로 : 마지막 두 조각이 <judge>/<id>.<ext>
+  // 경로 : <judge>/<tier>/<id>/<id>.<ext> 또는 README.md (문제 폴더), 예전 형식 <judge>/<id>.<ext>
   if (/[\\/]/.test(text)) {
     const Parts = text.split(/[\\/]+/).filter((part) => part !== '')
+    if (Parts.length >= 4) {
+      const judgeDir = Parts[Parts.length - 4].toLowerCase()
+      const folder = Parts[Parts.length - 2]
+      const file = Parts[Parts.length - 1]
+      const stem = file.replace(/\.[^.]*$/, '')
+      if (KnownJudges.has(judgeDir) && /^\d+$/.test(folder) && (stem === folder || file.toLowerCase() === 'readme.md')) {
+        return make(judgeDir as JudgeId, folder)
+      }
+    }
     if (Parts.length < 2) return null
     const dir = Parts[Parts.length - 2].toLowerCase()
     const stem = Parts[Parts.length - 1].replace(/\.[^.]*$/, '')

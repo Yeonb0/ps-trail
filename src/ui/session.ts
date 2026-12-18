@@ -3,7 +3,7 @@ import * as path from 'node:path'
 import * as vscode from 'vscode'
 import { compareOutput } from '../core/compare'
 import { withTrailingNewline } from '../core/verdict'
-import { buildDraft, checkDraft, SiteRepo, SiteTiers, type SiteTier } from '../export/draft'
+import { buildDraft, checkDraft, SiteRepo, SiteTiers, trialLog, type SiteTier } from '../export/draft'
 import { createFilePr, draftBranch } from '../export/github'
 import { SiteAlgoList, SiteAlgoSlugs } from '../export/tagMap'
 import { anthropicProvider, DefaultAnthropicModel } from '../hints/anthropic'
@@ -13,7 +13,8 @@ import { getLanguage, type LanguageDef } from '../languages/registry'
 import { prepare, run } from '../languages/runner'
 import { fetchSolvedProblem, searchSolvedProblems, SolvedAcBlockedError, solvedSearchUrl, tierOf, type SolvedProblem } from '../solvedac/client'
 import { appendEvent, loadTrail, readSnapshot, saveSnapshot, updateTrail } from '../trail/store'
-import type { Submission } from '../trail/types'
+import type { Submission, Trail } from '../trail/types'
+import { extractMemo, replaceLog, replaceMemo } from '../workspace/problemDoc'
 import { trailView } from '../trail/view'
 import { trackSubmission } from '../tracker/tracker'
 import type { PanelTarget, ProblemPanel } from './problemPanel'
@@ -37,7 +38,7 @@ const now = () => new Date().toISOString()
 // solved.ac 문제 정보 캐시 (.pstrail/cache/solved-<id>.json). API가 막혀 있으면 undefined
 const SolvedMemo = new Map<string, SolvedProblem | null>()
 
-async function solvedMeta(root: string, id: string): Promise<SolvedProblem | undefined> {
+export async function solvedMeta(root: string, id: string): Promise<SolvedProblem | undefined> {
   if (SolvedMemo.has(id)) return SolvedMemo.get(id) ?? undefined
   const file = path.join(root, '.pstrail', 'cache', `solved-${id}.json`)
   try {
@@ -57,6 +58,43 @@ async function solvedMeta(root: string, id: string): Promise<SolvedProblem | und
     SolvedMemo.set(id, null)
     return undefined
   }
+}
+
+// 문제 폴더 README.md를 고친다. 편집기에 열려 있으면 그 버퍼에 적용하고 저장 (관리자님이 쓰던 내용을 덮지 않게)
+async function updateDoc(doc: string, change: (text: string) => string): Promise<void> {
+  const document = await vscode.workspace.openTextDocument(doc)
+  const before = document.getText()
+  const after = change(before)
+  if (after === before.replace(/\r\n/g, '\n') || after === before) return
+  const edit = new vscode.WorkspaceEdit()
+  edit.replace(document.uri, new vscode.Range(0, 0, document.lineCount, 0), document.eol === vscode.EndOfLine.CRLF ? after.replace(/\n/g, '\r\n') : after)
+  await vscode.workspace.applyEdit(edit)
+  await document.save()
+}
+
+async function readDoc(doc: string): Promise<string | undefined> {
+  const open = vscode.workspace.textDocuments.find((d) => path.normalize(d.uri.fsPath) === path.normalize(doc))
+  if (open) return open.getText()
+  try {
+    return await readFile(doc, 'utf8')
+  } catch {
+    return undefined
+  }
+}
+
+async function snapshotsOf(root: string, trail: Trail): Promise<Record<string, string>> {
+  const Snapshots: Record<string, string> = {}
+  for (const e of trail.Events) {
+    if (e.type === 'submit' && !(e.snapshot in Snapshots)) Snapshots[e.snapshot] = await readSnapshot(root, trail, e.snapshot, e.ext) ?? ''
+  }
+  return Snapshots
+}
+
+// 제출 · 힌트가 생길 때마다 README.md의 시행착오를 다시 쓴다
+async function syncLog(target: PanelTarget): Promise<void> {
+  const trail = await loadTrail(target.root, target.problem)
+  const log = trialLog(trail, await snapshotsOf(target.root, trail))
+  await updateDoc(target.doc, (text) => replaceLog(text, log)).catch(() => {})
 }
 
 export function createSession(deps: SessionDeps) {
@@ -132,6 +170,7 @@ export function createSession(deps: SessionDeps) {
         t.Events.push({ type: 'verdict', at: now(), snapshot: hash, submission })
         if (submission.result === 'ac' || submission.result === 'pac') t.Events.push({ type: 'ac', at: now(), snapshot: hash, submissionId: submission.id })
       })
+      await syncLog(panel.currentTarget)
       const ok = submission.result === 'ac' || submission.result === 'pac'
       vscode.window.setStatusBarMessage(`${ok ? '✅' : '❌'} BOJ ${problem.id} : ${submission.resultText}`, 15_000)
     } else if (result.kind === 'timeout') {
@@ -141,8 +180,12 @@ export function createSession(deps: SessionDeps) {
   }
 
   return {
+    // 메모는 README.md가 원본
     async trailView(target: PanelTarget) {
-      return trailView(await loadTrail(target.root, target.problem, target.problem.title))
+      const view = trailView(await loadTrail(target.root, target.problem, target.problem.title))
+      const doc = await readDoc(target.doc)
+      const memo = doc === undefined ? undefined : extractMemo(doc)
+      return memo === undefined ? view : { ...view, memo }
     },
 
     tierLabel(target: PanelTarget) {
@@ -162,6 +205,7 @@ export function createSession(deps: SessionDeps) {
       const snapshot = await saveSnapshot(root, problem, code, ext)
       const since = new Date()
       await appendEvent(root, problem, { type: 'submit', at: since.toISOString(), lang: lang.id, ext, snapshot }, problem.title)
+      await syncLog(panel.currentTarget)
       await vscode.env.clipboard.writeText(code)
       await vscode.env.openExternal(vscode.Uri.parse(bojSubmitUrl(problem.id)))
       vscode.window.setStatusBarMessage('PS Trail : 코드를 복사했습니다. 브라우저에서 붙여 넣고 제출하세요', 10_000)
@@ -191,6 +235,7 @@ export function createSession(deps: SessionDeps) {
         },
       )
       await appendEvent(root, problem, { type: 'hint', at: now(), snapshot: verdictEvent?.type === 'verdict' ? verdictEvent.snapshot : undefined, hint })
+      await syncLog(panel.currentTarget)
       if (hint.lines) await highlight(panel.currentTarget.file, hint.lines)
       await panel.refreshTrail()
     },
@@ -208,6 +253,7 @@ export function createSession(deps: SessionDeps) {
           t.Events.push({ type: 'memo', at: now(), length: text.length })
         }
       }, problem.title)
+      await updateDoc(panel.currentTarget.doc, (doc) => replaceMemo(doc, text))
       panel.memoSaved()
     },
 
@@ -247,10 +293,10 @@ export function createSession(deps: SessionDeps) {
         Tags = (algos ?? []).map((a) => ({ key: a.description!, name: a.label }))
       }
 
-      const Snapshots: Record<string, string> = {}
-      for (const e of trail.Events) {
-        if (e.type === 'submit' && !(e.snapshot in Snapshots)) Snapshots[e.snapshot] = await readSnapshot(root, problem, e.snapshot, e.ext) ?? ''
-      }
+      const Snapshots = await snapshotsOf(root, trail)
+      // 사이트 글의 풀이 과정도 README.md의 메모가 원본
+      const docMemo = extractMemo(await readDoc(panel.currentTarget.doc) ?? '')
+      if (docMemo !== undefined) trail.memo = docMemo
       const draft = buildDraft({
         problem, trail, code, langId: acSubmit.lang, langName: lang?.name ?? acSubmit.lang,
         tier, Tags, ExtraAlgos, Snapshots, date: new Date(),

@@ -26,6 +26,13 @@ describe('parseProblemRef', () => {
     expect(parseProblemRef('/home/me/ps/boj/1260.cpp')).toEqual({ judge: 'boj', id: '1260' })
   })
 
+  it('문제 폴더 : BOJ/<티어>/<번호>/ 의 코드와 README.md', () => {
+    expect(parseProblemRef('C:\\ps\\BOJ\\Bronze5\\1000\\1000.cpp')).toEqual(Boj1000)
+    expect(parseProblemRef('/ps/BOJ/Bronze5/1000/README.md')).toEqual(Boj1000)
+    expect(parseProblemRef('BOJ/Unrated/1000/1000.py')).toEqual(Boj1000)
+    expect(parseProblemRef('/ps/BOJ/Bronze5/1000/notes.md')).toBeNull()
+  })
+
   it('아직 지원하지 않는 저지는 오류', () => {
     expect(() => parseProblemRef('D0001')).toThrow(UnsupportedJudgeError)
     expect(() => parseProblemRef('doj/0001.cpp')).toThrow(UnsupportedJudgeError)

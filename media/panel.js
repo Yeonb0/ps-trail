@@ -158,7 +158,8 @@
       })
       box.appendChild(button)
     }
-    if (state.memo !== undefined && memo.value === '' && document.activeElement !== memo) memo.value = state.memo
+    // README.md가 원본 : 메모 칸을 편집 중이 아닐 때만 바꾼다
+    if (state.memo !== undefined && document.activeElement !== memo && memo.value !== state.memo) memo.value = state.memo
     document.getElementById('draft').hidden = !state.solved
   }
 

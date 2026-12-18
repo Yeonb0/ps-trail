@@ -101,11 +101,12 @@ function formatRanges(ranges: [number, number][]): string {
   return ranges.slice(0, 4).map(([a, b]) => (a === b ? `${a}` : `${a} ~ ${b}`)).join(', ') + (ranges.length > 4 ? ' 외' : '')
 }
 
-function trialSection(input: DraftInput): string {
+// 시행착오 목록 : 사이트 글과 문제 폴더 README.md가 같이 쓴다
+export function trialLog(trail: Trail, Snapshots: Record<string, string>): string {
   const Lines: string[] = []
   let previousSnapshot: string | undefined
   let attempt = 0
-  for (const event of input.trail.Events) {
+  for (const event of trail.Events) {
     if (event.type === 'verdict') {
       attempt++
       const { submission } = event
@@ -113,8 +114,8 @@ function trialSection(input: DraftInput): string {
       const progress = submission.progress !== undefined && submission.result !== 'ac' ? ` (${submission.progress}%)` : ''
       let change = ''
       if (event.snapshot && previousSnapshot && event.snapshot !== previousSnapshot) {
-        const before = input.Snapshots[previousSnapshot]
-        const after = input.Snapshots[event.snapshot]
+        const before = Snapshots[previousSnapshot]
+        const after = Snapshots[event.snapshot]
         if (before !== undefined && after !== undefined) {
           const diff = diffSummary(before, after)
           change = ` · 고친 곳 : ${formatRanges(diff.ranges)}번 줄 (+${diff.added} −${diff.removed})`
@@ -130,7 +131,7 @@ function trialSection(input: DraftInput): string {
       Lines.push(`   - 힌트 ${'①②③'[hint.stage - 1]}${where} : ${hint.text.replace(/\n+/g, ' ')}${counter}`)
     }
   }
-  return Lines.length === 0 ? '한 번에 맞혔다.' : Lines.join('\n')
+  return Lines.length === 0 ? (trail.Events.some((e) => e.type === 'ac') ? '한 번에 맞혔다.' : '아직 제출하지 않았습니다.') : Lines.join('\n')
 }
 
 export function buildDraft(input: DraftInput): Draft {
@@ -170,7 +171,7 @@ export function buildDraft(input: DraftInput): Draft {
     memo === '' ? '(메모 없음)' : memo,
     '',
     '## 🧗 시행착오',
-    trialSection(input),
+    trialLog(trail, input.Snapshots),
     '',
     `## ✅ 정답 코드 (${input.langName})`,
     '',
