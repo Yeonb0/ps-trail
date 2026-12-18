@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { fetchSolvedProblem, searchSolvedProblems, SolvedAcBlockedError, solvedSearchUrl, tierOf, tierShort } from '../client'
+
+const json = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch
+// 12-18에 받은 봇 확인 응답과 같은 모양
+const challenge = (async () => new Response('<!DOCTYPE html><title>Just a moment...</title>', { status: 403, headers: { 'content-type': 'text/html' } })) as unknown as typeof fetch
+
+describe('tierOf', () => {
+  it('레벨 → 티어', () => {
+    expect(tierOf(1)).toMatchObject({ family: 'Bronze', rank: 5, label: 'Bronze V' })
+    expect(tierOf(11)).toMatchObject({ family: 'Gold', rank: 5 })
+    expect(tierOf(15)).toMatchObject({ family: 'Gold', rank: 1, label: 'Gold I' })
+    expect(tierOf(30)).toMatchObject({ family: 'Ruby', rank: 1 })
+    expect(tierOf(0)).toBeUndefined()
+    expect(tierShort(9)).toBe('s2')
+  })
+})
+
+const raw = {
+  problemId: 1260, titleKo: 'DFS와 BFS', level: 9, acceptedUserCount: 80000,
+  tags: [{ key: 'graphs', displayNames: [{ language: 'en', name: 'graph theory' }, { language: 'ko', name: '그래프 이론' }] }],
+}
+
+describe('client', () => {
+  it('문제 정보', async () => {
+    expect(await fetchSolvedProblem('1260', json(raw))).toEqual({
+      id: '1260', title: 'DFS와 BFS', level: 9, acceptedUserCount: 80000, tags: [{ key: 'graphs', name: '그래프 이론' }],
+    })
+  })
+
+  it('검색', async () => {
+    const result = await searchSolvedProblems('#dp', 1, json({ count: 1, items: [raw] }))
+    expect(result.count).toBe(1)
+    expect(result.Items[0].id).toBe('1260')
+  })
+
+  it('봇 확인에 막히면 SolvedAcBlockedError', async () => {
+    await expect(fetchSolvedProblem('1260', challenge)).rejects.toBeInstanceOf(SolvedAcBlockedError)
+  })
+
+  it('브라우저 검색 URL', () => {
+    expect(solvedSearchUrl('tier:g5..g1 #dp')).toBe('https://solved.ac/search?query=tier%3Ag5..g1+%23dp')
+  })
+})

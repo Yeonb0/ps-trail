@@ -1,0 +1,1162 @@
+[
+{
+"slug": "intro",
+"name": "Intro"
+},
+{
+"slug": "stl-intro",
+"name": "STL Intro"
+},
+{
+"slug": "array-and-vector",
+"name": "Array & Vector"
+},
+{
+"slug": "deque",
+"name": "Deque"
+},
+{
+"slug": "list-and-forward-list",
+"name": "List & Forward List"
+},
+{
+"slug": "stack",
+"name": "Stack"
+},
+{
+"slug": "queue",
+"name": "Queue"
+},
+{
+"slug": "priority-queue",
+"name": "Priority Queue"
+},
+{
+"slug": "pair-and-tuple",
+"name": "Pair & Tuple"
+},
+{
+"slug": "set-and-multiset",
+"name": "Set & Multiset"
+},
+{
+"slug": "map-and-multimap",
+"name": "Map & Multimap"
+},
+{
+"slug": "unordered-container",
+"name": "Unordered Container"
+},
+{
+"slug": "string",
+"name": "String"
+},
+{
+"slug": "bitset",
+"name": "Bitset"
+},
+{
+"slug": "valarray",
+"name": "Valarray"
+},
+{
+"slug": "span",
+"name": "Span"
+},
+{
+"slug": "basic-algorithms-intro",
+"name": "Basic Algorithms Intro"
+},
+{
+"slug": "time-complexity",
+"name": "Time Complexity & Complexity Classes"
+},
+{
+"slug": "implementation",
+"name": "Implementation"
+},
+{
+"slug": "brute-force",
+"name": "Brute Force"
+},
+{
+"slug": "simulation",
+"name": "Simulation"
+},
+{
+"slug": "greedy",
+"name": "Greedy"
+},
+{
+"slug": "scheduling",
+"name": "Scheduling (Greedy Applications)"
+},
+{
+"slug": "recursion",
+"name": "Recursion"
+},
+{
+"slug": "backtracking",
+"name": "Backtracking"
+},
+{
+"slug": "pruning",
+"name": "Pruning the Search"
+},
+{
+"slug": "dynamic-programming",
+"name": "Dynamic Programming & Memoization"
+},
+{
+"slug": "knapsack",
+"name": "Knapsack Problems"
+},
+{
+"slug": "divide-and-conquer",
+"name": "Divide and Conquer"
+},
+{
+"slug": "bitmasks",
+"name": "Bitmasks"
+},
+{
+"slug": "amortized-analysis",
+"name": "Amortized Analysis"
+},
+{
+"slug": "sorting-and-search-intro",
+"name": "Sorting & Search Intro"
+},
+{
+"slug": "bubble-sort",
+"name": "Bubble Sort"
+},
+{
+"slug": "selection-sort",
+"name": "Selection Sort"
+},
+{
+"slug": "insertion-sort",
+"name": "Insertion Sort"
+},
+{
+"slug": "merge-sort",
+"name": "Merge Sort"
+},
+{
+"slug": "quick-sort",
+"name": "Quick Sort"
+},
+{
+"slug": "heap-sort",
+"name": "Heap Sort"
+},
+{
+"slug": "counting-sort",
+"name": "Counting Sort"
+},
+{
+"slug": "radix-sort",
+"name": "Radix Sort"
+},
+{
+"slug": "other-sorting-method",
+"name": "Other Sorting Method"
+},
+{
+"slug": "linear-search",
+"name": "Linear Search"
+},
+{
+"slug": "binary-search",
+"name": "Binary Search"
+},
+{
+"slug": "ternary-search",
+"name": "Ternary Search"
+},
+{
+"slug": "parametric-search",
+"name": "Parametric Search"
+},
+{
+"slug": "parallel-binary-search",
+"name": "Parallel Binary Search"
+},
+{
+"slug": "math-intro",
+"name": "Math & Number Theory Intro"
+},
+{
+"slug": "power-by-divide-and-conquer",
+"name": "Power by Divide and Conquer"
+},
+{
+"slug": "euclidean-algorithm",
+"name": "Euclidean Algorithm"
+},
+{
+"slug": "modular-operation",
+"name": "Modular Operation"
+},
+{
+"slug": "combinatorics",
+"name": "Combinatorics"
+},
+{
+"slug": "catalan-numbers",
+"name": "Catalan Numbers"
+},
+{
+"slug": "cayleys-formula",
+"name": "Cayley's Formula"
+},
+{
+"slug": "kirchhoffs-matrix-tree-theorem",
+"name": "Kirchhoff's Matrix Tree Theorem"
+},
+{
+"slug": "probability",
+"name": "Probability"
+},
+{
+"slug": "markov-chains",
+"name": "Markov Chains"
+},
+{
+"slug": "randomized-algorithms",
+"name": "Randomized Algorithms"
+},
+{
+"slug": "prime-factorization",
+"name": "Prime Factorization"
+},
+{
+"slug": "sieve-of-eratosthenes",
+"name": "Sieve of Eratosthenes"
+},
+{
+"slug": "pigeonhole-principle",
+"name": "Pigeonhole Principle"
+},
+{
+"slug": "extended-euclidean-algorithm",
+"name": "Extended Euclidean Algorithm"
+},
+{
+"slug": "chinese-remainder-theorem",
+"name": "Chinese Remainder Theorem"
+},
+{
+"slug": "lucas-theorem",
+"name": "Lucas' Theorem"
+},
+{
+"slug": "eulers-totient-function",
+"name": "Euler's Totient Function"
+},
+{
+"slug": "permutation-cycle-decomposition",
+"name": "Permutation Cycle Decomposition"
+},
+{
+"slug": "karatsubas-algorithm",
+"name": "Karatsuba's Algorithm"
+},
+{
+"slug": "matrices",
+"name": "Matrices"
+},
+{
+"slug": "linear-recurrences-and-matrix-exponentiation",
+"name": "Linear Recurrences & Matrix Exponentiation"
+},
+{
+"slug": "graphs-and-matrices",
+"name": "Graphs and Matrices"
+},
+{
+"slug": "rank-of-matrix",
+"name": "Rank of Matrix"
+},
+{
+"slug": "gaussian-elimination",
+"name": "Gaussian Elimination"
+},
+{
+"slug": "strassens-algorithm",
+"name": "Strassen's Algorithm"
+},
+{
+"slug": "sum-of-squares",
+"name": "Sum of Squares"
+},
+{
+"slug": "arithmetic-and-geometric-series-tricks",
+"name": "Arithmetic & Geometric Series Tricks"
+},
+{
+"slug": "game-theory",
+"name": "Game Theory"
+},
+{
+"slug": "nim-game-and-sprague-grundy",
+"name": "Nim Game & Sprague-Grundy Theorem"
+},
+{
+"slug": "fast-fourier-transform",
+"name": "Fast Fourier Transform"
+},
+{
+"slug": "number-theoretic-transform",
+"name": "Number Theoretic Transform"
+},
+{
+"slug": "inclusion-exclusion-principle",
+"name": "Inclusion-Exclusion Principle"
+},
+{
+"slug": "mobius-inversion-formula",
+"name": "Möbius Inversion Formula"
+},
+{
+"slug": "burnsides-lemma",
+"name": "Burnside's Lemma"
+},
+{
+"slug": "miller-rabin-primality-test",
+"name": "Miller-Rabin Primality Test"
+},
+{
+"slug": "pollards-rho",
+"name": "Pollard's Rho"
+},
+{
+"slug": "order-and-discrete-logarithm",
+"name": "Order & Discrete Logarithm"
+},
+{
+"slug": "discrete-square-root-and-tonelli-shanks",
+"name": "Discrete Square Root & Tonelli-Shanks Algorithm"
+},
+{
+"slug": "kitamasa-method",
+"name": "Kitamasa Method"
+},
+{
+"slug": "berlekamp-massey",
+"name": "Berlekamp-Massey"
+},
+{
+"slug": "linear-basis-xor-basis",
+"name": "Linear Basis (XOR Basis)"
+},
+{
+"slug": "stern-brocot-tree-and-farey-sequence",
+"name": "Stern-Brocot Tree & Farey Sequence"
+},
+{
+"slug": "dynamic-programming-intro",
+"name": "Dynamic Programming Intro"
+},
+{
+"slug": "prefix-sum",
+"name": "Prefix Sum"
+},
+{
+"slug": "maximum-subarray-sum",
+"name": "Maximum Subarray Sum (Kadane's Algorithm)"
+},
+{
+"slug": "longest-increasing-subsequence",
+"name": "Longest Increasing Subsequence"
+},
+{
+"slug": "longest-common-subsequence",
+"name": "Longest Common Subsequence"
+},
+{
+"slug": "edit-distance",
+"name": "Edit Distance"
+},
+{
+"slug": "paths-in-a-grid",
+"name": "Paths in a Grid"
+},
+{
+"slug": "counting-tilings-profile-dp",
+"name": "Counting Tilings (Profile DP)"
+},
+{
+"slug": "interval-dp",
+"name": "Interval DP"
+},
+{
+"slug": "digit-dp",
+"name": "Digit DP"
+},
+{
+"slug": "bit-dp",
+"name": "Bit DP"
+},
+{
+"slug": "tree-dp",
+"name": "Tree DP"
+},
+{
+"slug": "tree-dp-with-rerooting",
+"name": "Tree DP with Rerooting"
+},
+{
+"slug": "longest-path-in-dag",
+"name": "Longest Path in DAG"
+},
+{
+"slug": "deque-dp",
+"name": "Deque DP"
+},
+{
+"slug": "sum-over-subsets",
+"name": "Sum Over Subsets"
+},
+{
+"slug": "strings-intro",
+"name": "Strings Intro"
+},
+{
+"slug": "parsing",
+"name": "Parsing"
+},
+{
+"slug": "hashing",
+"name": "Hashing"
+},
+{
+"slug": "regular-expression",
+"name": "Regular Expression"
+},
+{
+"slug": "knuth-morris-pratt",
+"name": "Knuth-Morris-Pratt & Failure Function"
+},
+{
+"slug": "rabin-karp",
+"name": "Rabin-Karp"
+},
+{
+"slug": "manacher",
+"name": "Manacher"
+},
+{
+"slug": "trie",
+"name": "Trie"
+},
+{
+"slug": "z-algorithm",
+"name": "Z Algorithm"
+},
+{
+"slug": "suffix-array-and-lcp-array",
+"name": "Suffix Array & LCP Array"
+},
+{
+"slug": "aho-corasick",
+"name": "Aho-Corasick"
+},
+{
+"slug": "geometry-intro",
+"name": "Geometry Intro"
+},
+{
+"slug": "complex-numbers-for-geometry",
+"name": "Complex Numbers for Geometry"
+},
+{
+"slug": "counterclockwise-function",
+"name": "Counterclockwise Function"
+},
+{
+"slug": "points-and-lines",
+"name": "Points and Lines"
+},
+{
+"slug": "line-intersection",
+"name": "Line Intersection"
+},
+{
+"slug": "polygon-area-shoelace",
+"name": "Polygon Area (Shoelace Formula)"
+},
+{
+"slug": "distance-functions",
+"name": "Distance Functions"
+},
+{
+"slug": "closest-pair-problem",
+"name": "Closest Pair Problem"
+},
+{
+"slug": "convex-hull",
+"name": "Convex Hull"
+},
+{
+"slug": "graham-scan",
+"name": "Graham Scan"
+},
+{
+"slug": "andrews-algorithm",
+"name": "Andrew's Algorithm"
+},
+{
+"slug": "rotating-calipers",
+"name": "Rotating Calipers"
+},
+{
+"slug": "shamos-hoey-algorithm",
+"name": "Shamos-Hoey Algorithm"
+},
+{
+"slug": "bentley-ottmann-algorithm",
+"name": "Bentley-Ottmann Algorithm"
+},
+{
+"slug": "half-plane-intersection",
+"name": "Half Plane Intersection"
+},
+{
+"slug": "voronoi-diagram-and-delaunay-triangulation",
+"name": "Voronoi Diagram & Delaunay Triangulation"
+},
+{
+"slug": "trees-and-graphs-intro",
+"name": "Trees & Graphs Intro"
+},
+{
+"slug": "preorder-traversal",
+"name": "Preorder Traversal"
+},
+{
+"slug": "inorder-traversal",
+"name": "Inorder Traversal"
+},
+{
+"slug": "postorder-traversal",
+"name": "Postorder Traversal"
+},
+{
+"slug": "depth-first-search",
+"name": "Depth First Search"
+},
+{
+"slug": "breadth-first-search",
+"name": "Breadth First Search"
+},
+{
+"slug": "multi-source-bfs",
+"name": "Multi-source BFS"
+},
+{
+"slug": "grid-and-flood-fill",
+"name": "Grid & Flood Fill"
+},
+{
+"slug": "bipartite-graph",
+"name": "Bipartite Graph"
+},
+{
+"slug": "diameter-of-tree",
+"name": "Diameter of Tree"
+},
+{
+"slug": "all-longest-paths-in-tree",
+"name": "All Longest Paths in Tree"
+},
+{
+"slug": "binary-trees",
+"name": "Binary Trees"
+},
+{
+"slug": "shortest-path",
+"name": "Shortest Path"
+},
+{
+"slug": "dijkstra",
+"name": "Dijkstra"
+},
+{
+"slug": "bellman-ford",
+"name": "Bellman-Ford"
+},
+{
+"slug": "floyd-warshall",
+"name": "Floyd-Warshall"
+},
+{
+"slug": "shortest-path-faster-algorithm",
+"name": "Shortest Path Faster Algorithm"
+},
+{
+"slug": "0-1-bfs",
+"name": "0-1 BFS"
+},
+{
+"slug": "dials-algorithm",
+"name": "Dial's Algorithm"
+},
+{
+"slug": "shortest-path-on-dag",
+"name": "Shortest Path on DAG"
+},
+{
+"slug": "successor-paths-and-binary-lifting",
+"name": "Successor Paths & Binary Lifting"
+},
+{
+"slug": "cycle-detection-in-directed-graphs",
+"name": "Cycle Detection in Directed Graphs"
+},
+{
+"slug": "independent-set-and-clique",
+"name": "Independent Set & Clique"
+},
+{
+"slug": "directed-acyclic-graph",
+"name": "Directed Acyclic Graph"
+},
+{
+"slug": "topological-sorting",
+"name": "Topological Sorting"
+},
+{
+"slug": "disjoint-set-and-union-find",
+"name": "Disjoint Set & Union-Find"
+},
+{
+"slug": "minimum-spanning-tree",
+"name": "Minimum Spanning Tree"
+},
+{
+"slug": "kruskals-algorithm",
+"name": "Kruskal's Algorithm"
+},
+{
+"slug": "prims-algorithm",
+"name": "Prim's Algorithm"
+},
+{
+"slug": "boruvkas-algorithm",
+"name": "Borůvka's Algorithm"
+},
+{
+"slug": "eulerian-path-and-circuit",
+"name": "Eulerian Path & Eulerian Circuit"
+},
+{
+"slug": "hamiltonian-path",
+"name": "Hamiltonian Path"
+},
+{
+"slug": "de-bruijn-sequence",
+"name": "De Bruijn Sequence"
+},
+{
+"slug": "strongly-connected-component",
+"name": "Strongly Connected Component"
+},
+{
+"slug": "kosarajus-algorithm",
+"name": "Kosaraju's Algorithm"
+},
+{
+"slug": "tarjans-algorithm",
+"name": "Tarjan's Algorithm"
+},
+{
+"slug": "2-sat",
+"name": "2-SAT"
+},
+{
+"slug": "biconnected-component",
+"name": "Biconnected Component"
+},
+{
+"slug": "articulation-and-bridge",
+"name": "Articulation and Bridge"
+},
+{
+"slug": "block-cut-tree",
+"name": "Block-Cut Tree"
+},
+{
+"slug": "cactus",
+"name": "Cactus"
+},
+{
+"slug": "functional-graph",
+"name": "Functional Graph"
+},
+{
+"slug": "virtual-tree",
+"name": "Virtual Tree (Auxiliary Tree)"
+},
+{
+"slug": "dsu-on-tree",
+"name": "DSU on Tree (Small-to-Large on Tree)"
+},
+{
+"slug": "network-flow",
+"name": "Network Flow"
+},
+{
+"slug": "ford-fulkerson-method",
+"name": "Ford-Fulkerson Method"
+},
+{
+"slug": "edmonds-karp-algorithm",
+"name": "Edmonds-Karp Algorithm"
+},
+{
+"slug": "bipartite-matching",
+"name": "Bipartite Matching"
+},
+{
+"slug": "disjoint-paths",
+"name": "Disjoint Paths"
+},
+{
+"slug": "minimum-cut",
+"name": "Minimum Cut"
+},
+{
+"slug": "minimum-cost-maximum-flow",
+"name": "Minimum Cost Maximum Flow"
+},
+{
+"slug": "minimum-vertex-cover",
+"name": "Minimum Vertex Cover"
+},
+{
+"slug": "minimum-path-cover",
+"name": "Minimum Path Cover"
+},
+{
+"slug": "dinics-algorithm",
+"name": "Dinic's Algorithm"
+},
+{
+"slug": "hopcroft-karp-algorithm",
+"name": "Hopcroft-Karp Algorithm"
+},
+{
+"slug": "hungarian-algorithm",
+"name": "Hungarian Algorithm"
+},
+{
+"slug": "push-relabel-algorithm",
+"name": "Push-Relabel Algorithm"
+},
+{
+"slug": "relabel-to-front-algorithm",
+"name": "Relabel-To-Front Algorithm"
+},
+{
+"slug": "circulation-and-lr-flow",
+"name": "Circulation & LR Flow"
+},
+{
+"slug": "stable-marriage-problem",
+"name": "Stable Marriage Problem"
+},
+{
+"slug": "general-matching",
+"name": "General Matching"
+},
+{
+"slug": "dual-graph",
+"name": "Dual Graph"
+},
+{
+"slug": "tree-isomorphism",
+"name": "Tree Isomorphism"
+},
+{
+"slug": "graph-realization-problem",
+"name": "Graph Realization Problem"
+},
+{
+"slug": "data-structures-intro",
+"name": "Data Structures Intro"
+},
+{
+"slug": "segment-tree",
+"name": "Segment Tree"
+},
+{
+"slug": "fenwick-tree",
+"name": "Fenwick Tree"
+},
+{
+"slug": "segment-tree-kth",
+"name": "Segment Tree - kth"
+},
+{
+"slug": "2d-segment-tree-and-fenwick-tree",
+"name": "2D Segment Tree & 2D Fenwick Tree"
+},
+{
+"slug": "segment-tree-with-lazy-propagation",
+"name": "Segment Tree with Lazy Propagation"
+},
+{
+"slug": "gcd-segment-tree",
+"name": "GCD Segment Tree"
+},
+{
+"slug": "non-recursive-segment-tree",
+"name": "Non-Recursive Segment Tree"
+},
+{
+"slug": "segment-tree-with-data-structures",
+"name": "Segment Tree with Data Structures"
+},
+{
+"slug": "segment-tree-merging",
+"name": "Segment Tree Merging"
+},
+{
+"slug": "rmq",
+"name": "RMQ (Range Minimum Query)"
+},
+{
+"slug": "sparse-table",
+"name": "Sparse Table"
+},
+{
+"slug": "euler-tour-technique",
+"name": "Euler Tour Technique"
+},
+{
+"slug": "lowest-common-ancestor",
+"name": "Lowest Common Ancestor"
+},
+{
+"slug": "offline-lca-tarjan",
+"name": "Offline LCA (Tarjan's Offline LCA)"
+},
+{
+"slug": "merge-sort-tree",
+"name": "Merge Sort Tree"
+},
+{
+"slug": "square-root-decomposition",
+"name": "Square Root Decomposition"
+},
+{
+"slug": "mos-algorithm",
+"name": "Mo's Algorithm"
+},
+{
+"slug": "hilbert-mos",
+"name": "Hilbert Mo's"
+},
+{
+"slug": "policy-based-data-structures",
+"name": "Policy-Based Data Structures"
+},
+{
+"slug": "rope",
+"name": "Rope"
+},
+{
+"slug": "avl-tree",
+"name": "AVL Tree"
+},
+{
+"slug": "red-black-tree",
+"name": "Red-Black Tree"
+},
+{
+"slug": "interval-tree",
+"name": "Interval Tree"
+},
+{
+"slug": "treap",
+"name": "Treap"
+},
+{
+"slug": "b-tree",
+"name": "B-Tree"
+},
+{
+"slug": "b-plus-tree",
+"name": "B+Tree"
+},
+{
+"slug": "fibonacci-heap",
+"name": "Fibonacci Heap"
+},
+{
+"slug": "wavelet-tree",
+"name": "Wavelet Tree"
+},
+{
+"slug": "dynamic-segment-tree",
+"name": "Dynamic Segment Tree"
+},
+{
+"slug": "persistent-segment-tree",
+"name": "Persistent Segment Tree"
+},
+{
+"slug": "persistent-trie",
+"name": "Persistent Trie"
+},
+{
+"slug": "persistent-dsu",
+"name": "Persistent DSU"
+},
+{
+"slug": "continuous-sum-segment-tree",
+"name": "Continuous Sum Segment Tree"
+},
+{
+"slug": "segment-tree-beats",
+"name": "Segment Tree Beats"
+},
+{
+"slug": "heavy-light-decomposition",
+"name": "Heavy-Light Decomposition"
+},
+{
+"slug": "centroid-decomposition",
+"name": "Centroid Decomposition"
+},
+{
+"slug": "eertree",
+"name": "Eertree"
+},
+{
+"slug": "van-emde-boas-tree",
+"name": "Van Emde Boas Tree"
+},
+{
+"slug": "splay-tree",
+"name": "Splay Tree"
+},
+{
+"slug": "dominator-tree",
+"name": "Dominator Tree"
+},
+{
+"slug": "link-cut-tree",
+"name": "Link-Cut Tree"
+},
+{
+"slug": "li-chao-tree",
+"name": "Li-Chao Tree"
+},
+{
+"slug": "fractional-cascading",
+"name": "Fractional Cascading"
+},
+{
+"slug": "optimization-intro",
+"name": "Optimization Intro"
+},
+{
+"slug": "small-to-large-technique",
+"name": "Small to Large Technique"
+},
+{
+"slug": "counting-points-in-triangle",
+"name": "Counting Points in Triangle"
+},
+{
+"slug": "convex-hull-trick",
+"name": "Convex Hull Trick"
+},
+{
+"slug": "cht-vs-li-chao-applicability",
+"name": "CHT vs Li-Chao Tree — Applicability Guide"
+},
+{
+"slug": "divide-and-conquer-optimization",
+"name": "Divide and Conquer Optimization"
+},
+{
+"slug": "monotone-queue-optimization",
+"name": "Monotone Queue Optimization"
+},
+{
+"slug": "knuths-optimization",
+"name": "Knuth's Optimization"
+},
+{
+"slug": "slope-trick",
+"name": "Slope Trick"
+},
+{
+"slug": "offline-dynamic-connectivity",
+"name": "Offline Dynamic Connectivity"
+},
+{
+"slug": "connection-profile-dp",
+"name": "Connection Profile DP"
+},
+{
+"slug": "aliens-trick",
+"name": "Alien's Trick (Lambda Optimization)"
+},
+{
+"slug": "rotating-sweep-line",
+"name": "Rotating Sweep Line"
+},
+{
+"slug": "hirschbergs-algorithm",
+"name": "Hirschberg's Algorithm"
+},
+{
+"slug": "bitset-lcs",
+"name": "Bitset LCS"
+},
+{
+"slug": "bitset-optimization-boolean-matrix",
+"name": "Bitset Optimization on Boolean Matrix"
+},
+{
+"slug": "cdq-divide-and-conquer",
+"name": "CDQ Divide and Conquer (陳丹琦)"
+},
+{
+"slug": "others-intro",
+"name": "Others Intro"
+},
+{
+"slug": "coordinate-compression",
+"name": "Coordinate Compression"
+},
+{
+"slug": "two-pointers",
+"name": "Two Pointers"
+},
+{
+"slug": "nearest-smaller-elements",
+"name": "Nearest Smaller Elements"
+},
+{
+"slug": "sliding-window",
+"name": "Sliding Window"
+},
+{
+"slug": "sweeping",
+"name": "Sweeping"
+},
+{
+"slug": "imos-method",
+"name": "IMOS Method"
+},
+{
+"slug": "bidirectional-search",
+"name": "Bidirectional Search"
+},
+{
+"slug": "meet-in-the-middle",
+"name": "Meet In The Middle"
+},
+{
+"slug": "heuristic",
+"name": "Heuristic"
+},
+{
+"slug": "a-star-algorithm",
+"name": "A* Algorithm & D* Algorithm"
+},
+{
+"slug": "simulated-annealing",
+"name": "Simulated Annealing"
+},
+{
+"slug": "generic-algorithm",
+"name": "Generic Algorithm"
+},
+{
+"slug": "late-acceptance-hill-climbing",
+"name": "Late Acceptance Hill Climbing"
+},
+{
+"slug": "diversified-late-acceptance-search",
+"name": "Diversified Late Acceptance Search"
+},
+{
+"slug": "floyds-tortoise-and-hare",
+"name": "Floyd's Tortoise and Hare Algorithm"
+},
+{
+"slug": "dancing-links",
+"name": "Dancing Links"
+},
+{
+"slug": "knuths-x",
+"name": "Knuth's X"
+},
+{
+"slug": "matroid",
+"name": "Matroid"
+},
+{
+"slug": "matroid-intersection",
+"name": "Matroid Intersection"
+},
+{
+"slug": "offline-query",
+"name": "Offline Query"
+},
+{
+"slug": "case-work",
+"name": "Case Work"
+},
+{
+"slug": "constructive",
+"name": "Constructive"
+},
+{
+"slug": "precomputation",
+"name": "Precomputation"
+},
+{
+"slug": "randomization",
+"name": "Randomization"
+},
+{
+"slug": "ad-hoc",
+"name": "Ad-Hoc"
+},
+{
+"slug": "interactive",
+"name": "Interactive"
+},
+{
+"slug": "advanced-topics-intro",
+"name": "Advanced Topics Intro"
+},
+{
+"slug": "xor-basis-advanced-applications",
+"name": "XOR Basis Advanced Applications"
+},
+{
+"slug": "smawk-algorithm",
+"name": "SMAWK Algorithm"
+},
+{
+"slug": "kinetic-heaps-and-kinetic-data-structures",
+"name": "Kinetic Heaps & Kinetic Data Structures"
+},
+{
+"slug": "offline-incremental-decremental-connectivity",
+"name": "Offline Incremental / Decremental Connectivity"
+},
+{
+"slug": "simplex-method",
+"name": "Simplex Method (Linear Programming)"
+}
+]
