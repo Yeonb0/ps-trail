@@ -109,6 +109,7 @@ function absolutizeImages($: cheerio.CheerioAPI, root: ReturnType<cheerio.Cheeri
 
 export async function fetchBojHtml(id: string, fetchImpl: typeof fetch = fetch): Promise<string> {
   const response = await fetchImpl(bojProblemUrl(id), {
+    signal: AbortSignal.timeout(15_000),
     headers: { 'User-Agent': UserAgent, 'Accept-Language': 'ko-KR,ko;q=0.9' },
   })
   if (response.status !== 200) throw new Error(`BOJ ${id} 요청 실패 : HTTP ${response.status}`)

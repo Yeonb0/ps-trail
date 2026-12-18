@@ -93,8 +93,12 @@ export function toProblem(raw: RawProblem): SolvedProblem {
   }
 }
 
+// solved.ac가 늦게 응답해도 문제 열기가 멈추지 않게
+const TimeoutMs = 6000
+
 async function getJson<T>(path: string, fetchImpl: typeof fetch): Promise<T> {
   const response = await fetchImpl(`${ApiBase}${path}`, {
+    signal: AbortSignal.timeout(TimeoutMs),
     headers: {
       Accept: 'application/json',
       'x-solvedac-language': 'ko',
