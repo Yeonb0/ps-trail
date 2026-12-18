@@ -57,12 +57,22 @@
       },
       {
         "command": "psTrail.setSolvedAcKey",
-        "title": "solved.ac API 키 설정",
+        "title": "solved.ac API 키 설정 (예전 방식)",
         "category": "PS Trail"
       },
       {
         "command": "psTrail.checkSolvedAc",
         "title": "solved.ac 연결 확인",
+        "category": "PS Trail"
+      },
+      {
+        "command": "psTrail.loginSolvedAc",
+        "title": "solved.ac 로그인",
+        "category": "PS Trail"
+      },
+      {
+        "command": "psTrail.logoutSolvedAc",
+        "title": "solved.ac 로그아웃",
         "category": "PS Trail"
       }
     ],
@@ -174,7 +184,32 @@
         "psTrail.solvedAcApiBase": {
           "type": "string",
           "default": "",
-          "markdownDescription": "solved.ac API 주소. 비우면 `https://solved.ac/api/v3`. 개발자 문서의 주소가 다르면 여기에 넣으세요"
+          "markdownDescription": "solved.ac API 주소. 비우면 로그인했을 때는 `https://solved.ac/api/v4`, 아니면 `https://solved.ac/api/v3`"
+        },
+        "psTrail.solvedAcClientId": {
+          "type": "string",
+          "default": "",
+          "description": "solved.ac OAuth 앱의 Client ID (backstage.solved.ac). Client Secret은 로그인 때 묻고 SecretStorage에만 저장합니다"
+        },
+        "psTrail.solvedAcScope": {
+          "type": "string",
+          "default": "",
+          "description": "solved.ac OAuth scope (문서에 필요한 scope가 있으면)"
+        },
+        "psTrail.solvedAcRedirectUri": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "리디렉션 URI. 비우면 `http://127.0.0.1:54321/callback`. backstage 앱 설정에 같은 값을 등록하세요"
+        },
+        "psTrail.solvedAcAuthorizeUrl": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "인가 URL. 비우면 `https://solved.ac/oauth/authorize`"
+        },
+        "psTrail.solvedAcTokenUrl": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "토큰 엔드포인트. 비우면 `https://solved.ac/api/v4/oauth/token`"
         }
       }
     },

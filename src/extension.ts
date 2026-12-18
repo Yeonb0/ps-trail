@@ -13,6 +13,7 @@ import { ensureProblemDoc, ensureProblemFile, findExistingProblemFile, findProbl
 import { DoctorPanel } from './ui/doctorPanel'
 import { ProblemPanel, type PanelHooks, type PanelTarget } from './ui/problemPanel'
 import { checkSolvedConnection, parseAuthHeader, setSolvedAcApiBase, setSolvedAcAuth } from './solvedac/client'
+import { buildAuthorizeUrl, createPkce, createState, DefaultOAuth, exchangeCode, needsRefresh, refreshToken, waitForCallback, type OAuthConfig, type Token } from './solvedac/oauth'
 import { createSession, resetSolvedMemo, solvedLog, solvedMeta, type Session } from './ui/session'
 import { SidebarProvider } from './ui/sidebar'
 
@@ -58,7 +59,14 @@ export function activate(ctx: vscode.ExtensionContext): void {
     })),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('psTrail.solvedAcAuthHeader') || event.affectsConfiguration('psTrail.solvedAcApiBase')) void applySolvedAuth()
+      if (event.affectsConfiguration('psTrail.solvedAcClientId')) void context.globalState.update('solvedAcSecretAsked', false)
     }),
+    vscode.commands.registerCommand('psTrail.loginSolvedAc', guard(loginSolvedAc)),
+    vscode.commands.registerCommand('psTrail.logoutSolvedAc', guard(async () => {
+      await context.secrets.delete(TokenSecret)
+      await applySolvedAuth()
+      void vscode.window.showInformationMessage('PS Trail : solved.ac에서 로그아웃했습니다')
+    })),
     vscode.commands.registerCommand('psTrail.checkSolvedAc', guard(async () => {
       await applySolvedAuth()
       const result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'solved.ac 연결 확인 중' }, () => checkSolvedConnection())
@@ -112,12 +120,90 @@ export function deactivate(): void {}
 
 const SolvedSecret = 'psTrail.solvedAcKey'
 
+const TokenSecret = 'psTrail.solvedAcToken'
+const ClientSecretKey = 'psTrail.solvedAcClientSecret'
+// OAuth 로그인 뒤 기본 API 주소 (토큰 엔드포인트가 v4라서 v4로 둔다. 다르면 psTrail.solvedAcApiBase)
+const OAuthApiBase = 'https://solved.ac/api/v4'
+
+async function oauthConfig(): Promise<OAuthConfig> {
+  const c = config()
+  return {
+    clientId: c.get<string>('solvedAcClientId', ''),
+    clientSecret: (await context.secrets.get(ClientSecretKey)) || undefined,
+    authorizeUrl: c.get<string>('solvedAcAuthorizeUrl', '') || DefaultOAuth.authorizeUrl,
+    tokenUrl: c.get<string>('solvedAcTokenUrl', '') || DefaultOAuth.tokenUrl,
+    redirectUri: c.get<string>('solvedAcRedirectUri', '') || DefaultOAuth.redirectUri,
+    scope: c.get<string>('solvedAcScope', '') || undefined,
+  }
+}
+
+async function loadToken(): Promise<Token | undefined> {
+  const raw = await context.secrets.get(TokenSecret)
+  if (!raw) return undefined
+  try {
+    let token = JSON.parse(raw) as Token
+    if (needsRefresh(token)) {
+      token = await refreshToken(await oauthConfig(), token)
+      await context.secrets.store(TokenSecret, JSON.stringify(token))
+    }
+    return token
+  } catch (err) {
+    solvedLog().appendLine(`[${new Date().toLocaleTimeString()}] solved.ac 토큰 갱신 실패 : ${err instanceof Error ? err.message : String(err)}`)
+    return undefined
+  }
+}
+
+// OAuth 토큰이 있으면 그것을, 없으면 예전 API 키 설정을 쓴다
 async function applySolvedAuth(): Promise<void> {
-  const key = await context.secrets.get(SolvedSecret)
-  const template = config().get<string>('solvedAcAuthHeader', 'Authorization: Bearer {key}')
-  setSolvedAcAuth(key ? parseAuthHeader(template, key) : undefined)
-  setSolvedAcApiBase(config().get<string>('solvedAcApiBase', ''))
+  const token = await loadToken()
+  const base = config().get<string>('solvedAcApiBase', '')
+  if (token) {
+    setSolvedAcAuth({ name: 'Authorization', value: `${token.tokenType === 'bearer' ? 'Bearer' : token.tokenType} ${token.accessToken}` })
+    setSolvedAcApiBase(base || OAuthApiBase)
+  } else {
+    const key = await context.secrets.get(SolvedSecret)
+    const template = config().get<string>('solvedAcAuthHeader', 'Authorization: Bearer {key}')
+    setSolvedAcAuth(key ? parseAuthHeader(template, key) : undefined)
+    setSolvedAcApiBase(base)
+  }
   resetSolvedMemo()
+}
+
+async function loginSolvedAc(): Promise<void> {
+  const c = config()
+  if (!c.get<string>('solvedAcClientId', '')) {
+    const id = await vscode.window.showInputBox({ title: 'solved.ac Client ID', prompt: 'backstage.solved.ac 에서 등록한 앱의 Client ID', ignoreFocusOut: true })
+    if (!id?.trim()) return
+    await c.update('solvedAcClientId', id.trim(), vscode.ConfigurationTarget.Global)
+  }
+  if (!context.globalState.get<boolean>('solvedAcSecretAsked')) {
+    const secret = await vscode.window.showInputBox({
+      title: 'solved.ac Client Secret', prompt: '앱에 Client Secret이 있으면 붙여 넣으세요 (SecretStorage에만 저장). 없으면 비우고 Enter',
+      password: true, ignoreFocusOut: true,
+    })
+    if (secret === undefined) return
+    if (secret.trim()) await context.secrets.store(ClientSecretKey, secret.trim())
+    await context.globalState.update('solvedAcSecretAsked', true)
+  }
+  const oauth = await oauthConfig()
+  const { verifier, challenge } = createPkce()
+  const state = createState()
+  const waiting = waitForCallback(oauth.redirectUri, state)
+  await vscode.env.openExternal(vscode.Uri.parse(buildAuthorizeUrl(oauth, state, challenge)))
+  const token = await vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Notification, title: `브라우저에서 solved.ac 로그인을 마치세요 (리디렉션 : ${oauth.redirectUri})`, cancellable: true },
+    async (_, cancel) => {
+      cancel.onCancellationRequested(() => waiting.close())
+      const { code } = await waiting.result
+      return exchangeCode(oauth, code, verifier)
+    },
+  )
+  await context.secrets.store(TokenSecret, JSON.stringify(token))
+  await applySolvedAuth()
+  const result = await checkSolvedConnection()
+  solvedLog().appendLine(`[${new Date().toLocaleTimeString()}] 로그인 후 확인 : ${result.url} → ${result.message}`)
+  if (result.ok) void vscode.window.showInformationMessage(`PS Trail : solved.ac 로그인 완료. ${result.message}`)
+  else void vscode.window.showWarningMessage(`PS Trail : 로그인은 됐지만 문제 정보를 받지 못했습니다 : ${result.message}. API 주소 (psTrail.solvedAcApiBase) 를 문서와 맞춰 주세요`)
 }
 
 function config() {

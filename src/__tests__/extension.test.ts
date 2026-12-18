@@ -15,7 +15,7 @@ beforeAll(async () => {
   await writeFile(path.join(root, '.pstrail', 'cache', 'boj-1000.json'), JSON.stringify({ judge: 'boj', id: '1000', title: 'A+B' }))
   ;(mock.workspace as { workspaceFolders: unknown }).workspaceFolders = [{ uri: { fsPath: root } }]
   mock.setConfig('languages', [{ id: 'oops' }])
-  activate({ subscriptions: [], extensionUri: { fsPath: '/ext' }, secrets: { get: async () => undefined, store: async () => {}, delete: async () => {} } } as never)
+  activate({ subscriptions: [], extensionUri: { fsPath: '/ext' }, secrets: { get: async () => undefined, store: async () => {}, delete: async () => {} }, globalState: { get: () => undefined, update: async () => {} } } as never)
 })
 
 afterAll(async () => {

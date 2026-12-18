@@ -110,3 +110,7 @@ export const Panels: { html: string, Posted: unknown[], title: string }[] = []
 }
 ;(window as Record<string, unknown>).registerWebviewPanelSerializer = () => ({ dispose() {} })
 ;(window as Record<string, unknown>).createOutputChannel = () => ({ appendLine() {}, show() {}, dispose() {} })
+;(workspace as Record<string, unknown>).getConfiguration = () => ({
+  get: <T>(key: string, fallback?: T) => (key in configValues ? configValues[key] : fallback) as T,
+  update: async () => {},
+})
