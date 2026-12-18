@@ -48,3 +48,27 @@ describe('render', () => {
     expect(renderPanelHtml({ ...view, problem: { ...problem, isSpecialJudge: true } })).toContain('스페셜 저지')
   })
 })
+
+describe('renderDoctorHtml', () => {
+  const base = { Problems: [], cspSource: 'c:', nonce: 'n', scriptUri: 's.js', styleUri: 's.css' }
+
+  it('없는 도구에만 설치 명령과 버튼', async () => {
+    const { renderDoctorHtml } = await import('../render')
+    const html = renderDoctorHtml({
+      ...base,
+      Rows: [
+        { id: 'cpp', name: 'C++17', command: 'g++ --version', ok: true, version: 'g++ 14', install: 'winget a' },
+        { id: 'kt', name: 'Kotlin', command: 'kotlinc -version', ok: false, error: '없음', install: 'winget install -e --id JetBrains.Kotlin.Compiler' },
+      ],
+    })
+    expect(html).toContain('g++ 14')
+    expect(html).not.toContain('winget a')
+    expect(html).toContain('data-command="winget install -e --id JetBrains.Kotlin.Compiler"')
+    expect(html).toContain('1개 언어의 도구가 없습니다')
+  })
+
+  it('설정 문제 표시', async () => {
+    const { renderDoctorHtml } = await import('../render')
+    expect(renderDoctorHtml({ ...base, Rows: [], Problems: ['psTrail.languages[0] : id가 없습니다'] })).toContain('id가 없습니다')
+  })
+})

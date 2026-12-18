@@ -93,3 +93,63 @@ export function renderPanelHtml(view: PanelView): string {
 </body>
 </html>`
 }
+
+export interface DoctorView {
+  Rows: {
+    id: string
+    name: string
+    command: string
+    ok: boolean
+    version?: string
+    error?: string
+    install?: string
+  }[]
+  Problems: string[]
+  cspSource: string
+  nonce: string
+  scriptUri: string
+  styleUri: string
+}
+
+// 환경 진단 표. 설치 명령은 [터미널에 넣기] 로 입력만 해 두고 실행은 관리자님이 한다
+export function renderDoctorHtml(view: DoctorView): string {
+  const csp = [`default-src 'none'`, `style-src ${view.cspSource}`, `script-src 'nonce-${view.nonce}'`].join('; ')
+  const missing = view.Rows.filter((row) => !row.ok).length
+  const Body = view.Rows.map((row) => `
+    <tr class="${row.ok ? 'ok' : 'missing'}">
+      <td>${row.ok ? '✅' : '❌'}</td>
+      <td>${escapeHtml(row.name)}</td>
+      <td>${row.ok ? escapeHtml(row.version ?? '') : `<span class="muted">${escapeHtml(row.error ?? '')}</span>`}</td>
+      <td>${!row.ok && row.install
+        ? `<code>${escapeHtml(row.install)}</code> <button class="install" data-command="${escapeHtml(row.install)}">터미널에 넣기</button>`
+        : ''}</td>
+    </tr>`).join('')
+  const Problems = view.Problems.length === 0
+    ? ''
+    : `<div class="problems"><strong>psTrail.languages 설정 문제</strong><ul>${view.Problems.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul></div>`
+
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<link rel="stylesheet" href="${view.styleUri}">
+<title>환경 진단</title>
+</head>
+<body>
+<header>
+  <h1>환경 진단</h1>
+  <div class="toolbar">
+    <span class="muted">${missing === 0 ? '모든 언어를 쓸 수 있습니다.' : `${missing}개 언어의 도구가 없습니다. 설치는 터미널에서 직접 실행하세요.`}</span>
+    <button id="refresh">다시 진단</button>
+  </div>
+</header>
+${Problems}
+<table class="doctor">
+  <thead><tr><th></th><th>언어</th><th>버전</th><th>설치</th></tr></thead>
+  <tbody>${Body}</tbody>
+</table>
+<script nonce="${view.nonce}" src="${view.scriptUri}"></script>
+</body>
+</html>`
+}

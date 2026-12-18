@@ -21,7 +21,20 @@
       {
         "command": "psTrail.openProblem",
         "title": "문제 열기",
-        "category": "PS Trail"
+        "category": "PS Trail",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "psTrail.doctor",
+        "title": "환경 진단",
+        "category": "PS Trail",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "psTrail.refreshSidebar",
+        "title": "새로 고침",
+        "category": "PS Trail",
+        "icon": "$(refresh)"
       }
     ],
     "configuration": {
@@ -31,8 +44,19 @@
           "type": "string",
           "default": "cpp",
           "enum": [
+            "c",
             "cpp",
-            "py"
+            "py",
+            "pypy",
+            "java",
+            "kotlin",
+            "rust",
+            "go",
+            "js",
+            "ts",
+            "cs",
+            "swift",
+            "ruby"
           ],
           "description": "새 문제 파일을 만들 때 쓸 언어"
         },
@@ -41,8 +65,93 @@
           "default": 2,
           "minimum": 0.1,
           "description": "예제 실행 시간 제한 = 문제 시간 제한 × 언어 배수 × 이 값"
+        },
+        "psTrail.languages": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "언어 정의를 `id` 기준으로 덮어쓰거나 추가합니다. 예 : `[{ \"id\": \"cpp\", \"compile\": \"clang++ -O2 -std=c++17 -o {out} {src}\" }]`. 자리 표시자 : `{src}` `{dir}` `{out}` `{exe}` `{sep}` `{python}` `{class}`",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "ext": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "compile": {
+                "type": "string"
+              },
+              "run": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "template": {
+                "type": "string"
+              },
+              "timeFactor": {
+                "type": "number"
+              },
+              "srcName": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "psTrail.templateDir": {
+          "type": "string",
+          "default": "",
+          "description": "사용자 템플릿 폴더. <template>.<ext> 파일 (예 : cpp.cpp) 이 있으면 기본 템플릿 대신 씁니다"
         }
       }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "psTrail",
+          "title": "PS Trail",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "psTrail": [
+        {
+          "id": "psTrail.home",
+          "name": "문제"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "psTrail.openProblem",
+          "when": "view == psTrail.home",
+          "group": "navigation@1"
+        },
+        {
+          "command": "psTrail.refreshSidebar",
+          "when": "view == psTrail.home",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "psTrail.refreshSidebar",
+          "when": "false"
+        }
+      ]
     }
   },
   "scripts": {

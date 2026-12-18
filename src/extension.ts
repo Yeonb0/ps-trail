@@ -2,22 +2,33 @@ import * as vscode from 'vscode'
 import { parseProblemRef, UnsupportedJudgeError, type ProblemRef } from './core/problemRef'
 import { Boj } from './judges/boj'
 import type { Problem } from './judges/types'
-import { DefaultLanguages, getLanguage, type LanguageDef } from './languages/registry'
+import { DefaultLanguages, getLanguage, mergeLanguages, type LanguageDef } from './languages/registry'
 import { loadProblem } from './workspace/cache'
 import { ensureProblemFile, findExistingProblemFile } from './workspace/files'
+import { DoctorPanel } from './ui/doctorPanel'
 import { ProblemPanel, type PanelHooks, type PanelTarget } from './ui/problemPanel'
+import { SidebarProvider } from './ui/sidebar'
 
 let context: vscode.ExtensionContext
 let statusBar: vscode.StatusBarItem
+let sidebar: SidebarProvider
 
 export function activate(ctx: vscode.ExtensionContext): void {
   context = ctx
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100)
   statusBar.text = '$(sync~spin) 예제 실행 중'
+  sidebar = new SidebarProvider(workspaceRoot)
   ctx.subscriptions.push(
     statusBar,
-    vscode.commands.registerCommand('psTrail.openProblem', () => openProblemCommand()),
+    vscode.window.registerTreeDataProvider('psTrail.home', sidebar),
+    vscode.commands.registerCommand('psTrail.openProblem', (input?: string) => openProblemCommand(input)),
+    vscode.commands.registerCommand('psTrail.doctor', () => DoctorPanel.show(ctx, languageConfig)),
+    vscode.commands.registerCommand('psTrail.refreshSidebar', () => sidebar.refresh()),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('psTrail.languages')) reportLanguageProblems()
+    }),
   )
+  reportLanguageProblems()
 }
 
 export function deactivate(): void {}
@@ -26,8 +37,23 @@ function config() {
   return vscode.workspace.getConfiguration('psTrail')
 }
 
+function languageConfig(): { Languages: LanguageDef[], Problems: string[] } {
+  return mergeLanguages(DefaultLanguages, config().get<unknown>('languages'))
+}
+
 function languages(): LanguageDef[] {
-  return DefaultLanguages
+  return languageConfig().Languages
+}
+
+function reportLanguageProblems(): void {
+  const { Problems } = languageConfig()
+  if (Problems.length > 0) {
+    void vscode.window.showWarningMessage(`PS Trail : psTrail.languages 설정 ${Problems.length}개 항목을 건너뜁니다. ${Problems[0]}`)
+  }
+}
+
+function templateDir(): string | undefined {
+  return config().get<string>('templateDir') || undefined
 }
 
 const hooks: PanelHooks = {
@@ -65,14 +91,14 @@ function tryParse(text: string): { ref?: ProblemRef, error?: string } {
   }
 }
 
-async function openProblemCommand(): Promise<void> {
+async function openProblemCommand(given?: string): Promise<void> {
   const root = workspaceRoot()
   if (!root) {
     void vscode.window.showErrorMessage('PS Trail : 먼저 작업 폴더를 여세요.')
     return
   }
 
-  const input = await vscode.window.showInputBox({
+  const input = typeof given === 'string' && given !== '' ? given : await vscode.window.showInputBox({
     title: 'PS Trail : 문제 열기',
     prompt: '문제 번호 (예 : 1000, B1000)',
     value: defaultInput(),
@@ -109,9 +135,10 @@ async function openProblemCommand(): Promise<void> {
   const preferred = config().get<string>('defaultLanguage', 'cpp')
   const existing = findExistingProblemFile(root, ref, languages(), preferred)
   const lang = existing?.lang ?? getLanguage(preferred, languages()) ?? languages()[0]
-  const file = existing?.path ?? (await ensureProblemFile(root, ref, lang)).path
+  const file = existing?.path ?? (await ensureProblemFile(root, ref, lang, templateDir())).path
 
   await showTarget({ root, problem, file, lang })
+  sidebar.refresh()
 }
 
 async function showTarget(target: PanelTarget): Promise<void> {
@@ -123,7 +150,7 @@ async function showTarget(target: PanelTarget): Promise<void> {
 async function switchLanguage(target: PanelTarget, langId: string): Promise<void> {
   const lang = getLanguage(langId, languages())
   if (!lang || lang.id === target.lang.id) return
-  const { path: file } = await ensureProblemFile(target.root, target.problem, lang)
+  const { path: file } = await ensureProblemFile(target.root, target.problem, lang, templateDir())
   await showTarget({ ...target, file, lang })
 }
 

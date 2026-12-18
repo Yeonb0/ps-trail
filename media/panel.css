@@ -143,3 +143,29 @@ pre.error {
   font-size: 0.9em;
   color: var(--vscode-descriptionForeground);
 }
+
+table.doctor {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 12px;
+}
+
+table.doctor th,
+table.doctor td {
+  border-bottom: 1px solid var(--vscode-panel-border);
+  padding: 4px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+table.doctor code {
+  font-family: var(--vscode-editor-font-family);
+  background: var(--vscode-textCodeBlock-background);
+  padding: 1px 4px;
+}
+
+.problems {
+  border-left: 3px solid var(--vscode-editorWarning-foreground);
+  padding: 4px 12px;
+  margin-top: 12px;
+}
