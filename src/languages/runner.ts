@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import * as path from 'node:path'
 import { hashSource } from '../core/hash'
 import { buildVars, expandCommand, type LanguageDef } from './registry'
+import { planSpawn } from './resolve'
 
 export const OutputLimit = 1024 * 1024
 const CompileTimeoutMs = 60_000
@@ -35,20 +36,23 @@ export interface RunResult {
 // 같은 해시를 동시에 컴파일하지 않도록 진행 중인 작업을 공유
 const InFlight = new Map<string, Promise<PrepareResult>>()
 
+// 빌드 폴더가 필요한 언어 : 컴파일하거나, 정해진 파일 이름 · 보조 파일이 있는 경우
+function needsBuildDir(lang: LanguageDef): boolean {
+  return Boolean(lang.compile || lang.srcName || lang.files)
+}
+
 export async function prepare(src: string, lang: LanguageDef, buildRoot: string): Promise<PrepareResult> {
   const source = await readFile(src, 'utf8')
-  const hash = hashSource(source, lang.id, lang.compile)
+  const recipe = JSON.stringify({ compile: lang.compile ?? '', srcName: lang.srcName ?? '', files: lang.files ?? {} })
+  const hash = hashSource(source, lang.id, recipe)
   const dir = path.join(buildRoot, hash)
-  const Vars = buildVars({ src, dir })
   const cwd = path.dirname(src)
+  const buildSrc = lang.srcName ? path.join(dir, lang.srcName) : src
+  const Vars = buildVars({ src: buildSrc, dir })
+  const ready = (compiled: boolean): Prepared => ({ kind: 'ready', argv: expandCommand(lang.run, Vars), cwd, hash, compiled })
 
-  if (!lang.compile) {
-    return { kind: 'ready', argv: expandCommand(lang.run, Vars), cwd, hash, compiled: false }
-  }
-
-  if (existsSync(path.join(dir, OkMarker))) {
-    return { kind: 'ready', argv: expandCommand(lang.run, Vars), cwd, hash, compiled: false }
-  }
+  if (!needsBuildDir(lang)) return ready(false)
+  if (existsSync(path.join(dir, OkMarker))) return ready(false)
 
   const pending = InFlight.get(dir)
   if (pending) return pending
@@ -56,16 +60,21 @@ export async function prepare(src: string, lang: LanguageDef, buildRoot: string)
   const job = (async (): Promise<PrepareResult> => {
     await rm(dir, { recursive: true, force: true })
     await mkdir(dir, { recursive: true })
-    const result = await exec(expandCommand(lang.compile!, Vars), '', CompileTimeoutMs, dir)
-    if (result.kind !== 'ok') {
-      await rm(dir, { recursive: true, force: true })
-      const message = result.kind === 'timeout'
-        ? '컴파일 시간이 초과되었습니다'
-        : (result.stderr + result.stdout).trim() || `컴파일러 종료 코드 ${result.exitCode}`
-      return { kind: 'compile-error', message }
+    if (lang.srcName) await copyFile(src, buildSrc)
+    for (const [name, body] of Object.entries(lang.files ?? {})) await writeFile(path.join(dir, name), body)
+
+    if (lang.compile) {
+      const result = await exec(expandCommand(lang.compile, Vars), '', CompileTimeoutMs, dir)
+      if (result.kind !== 'ok') {
+        await rm(dir, { recursive: true, force: true })
+        const message = result.kind === 'timeout'
+          ? '컴파일 시간이 초과되었습니다'
+          : (result.stderr + result.stdout).trim() || `컴파일러 종료 코드 ${result.exitCode}`
+        return { kind: 'compile-error', message }
+      }
     }
     await writeFile(path.join(dir, OkMarker), '')
-    return { kind: 'ready', argv: expandCommand(lang.run, Vars), cwd, hash, compiled: true }
+    return ready(Boolean(lang.compile))
   })()
 
   InFlight.set(dir, job)
@@ -90,9 +99,11 @@ export function exec(Argv: string[], input: string, timeLimitMs: number, cwd: st
     let timedOut = false
     let settled = false
 
-    const child = spawn(Argv[0], Argv.slice(1), {
+    const plan = planSpawn(Argv)
+    const child = spawn(plan.file, plan.args, {
       cwd,
       shell: false,
+      windowsVerbatimArguments: plan.windowsVerbatimArguments,
       windowsHide: true,
       detached: !isWindows,
       stdio: ['pipe', 'pipe', 'pipe'],
