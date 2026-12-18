@@ -55,6 +55,22 @@ export class SolvedAcBlockedError extends Error {
 
 const ApiBase = 'https://solved.ac/api/v3'
 
+// 공식 API 키 (backstage.solved.ac 에서 앱 등록). 헤더 형식은 psTrail.solvedAcAuthHeader 로 정한다
+let AuthHeader: { name: string, value: string } | undefined
+
+// "Authorization: Bearer {key}" 같은 형식에 키를 넣어 헤더 하나로
+export function parseAuthHeader(template: string, key: string): { name: string, value: string } | undefined {
+  const index = template.indexOf(':')
+  if (index <= 0 || !key) return undefined
+  const name = template.slice(0, index).trim()
+  const value = template.slice(index + 1).trim().replace('{key}', key)
+  return name && value ? { name, value } : undefined
+}
+
+export function setSolvedAcAuth(header: { name: string, value: string } | undefined): void {
+  AuthHeader = header
+}
+
 interface RawProblem {
   problemId: number
   titleKo?: string
@@ -79,13 +95,18 @@ export function toProblem(raw: RawProblem): SolvedProblem {
 
 async function getJson<T>(path: string, fetchImpl: typeof fetch): Promise<T> {
   const response = await fetchImpl(`${ApiBase}${path}`, {
-    headers: { Accept: 'application/json', 'x-solvedac-language': 'ko' },
+    headers: {
+      Accept: 'application/json',
+      'x-solvedac-language': 'ko',
+      ...(AuthHeader ? { [AuthHeader.name]: AuthHeader.value } : {}),
+    },
   })
   const type = response.headers.get('content-type') ?? ''
   // 봇 확인 페이지는 403 · 503 + HTML ("Just a moment...")
   if (!type.includes('json')) {
     if (response.status === 403 || response.status === 503 || response.status === 429 || type.includes('html')) throw new SolvedAcBlockedError(response.status)
   }
+  if (response.status === 401) throw new Error('solved.ac API 키가 맞지 않습니다 (HTTP 401). 키와 psTrail.solvedAcAuthHeader 형식을 확인하세요')
   if (!response.ok) throw new Error(`solved.ac 요청 실패 : HTTP ${response.status}`)
   return response.json() as Promise<T>
 }

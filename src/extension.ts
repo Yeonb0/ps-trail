@@ -7,6 +7,7 @@ import { loadProblem } from './workspace/cache'
 import { ensureProblemFile, findExistingProblemFile } from './workspace/files'
 import { DoctorPanel } from './ui/doctorPanel'
 import { ProblemPanel, type PanelHooks, type PanelTarget } from './ui/problemPanel'
+import { parseAuthHeader, setSolvedAcAuth } from './solvedac/client'
 import { createSession, type Session } from './ui/session'
 import { SidebarProvider } from './ui/sidebar'
 
@@ -37,6 +38,22 @@ export function activate(ctx: vscode.ExtensionContext): void {
   ctx.subscriptions.push(
     vscode.commands.registerCommand('psTrail.publishDraft', guard((uri?: vscode.Uri) => session.publishDraft(uri))),
     vscode.commands.registerCommand('psTrail.searchSolved', guard(() => session.searchSolved())),
+    vscode.commands.registerCommand('psTrail.setSolvedAcKey', guard(async () => {
+      const key = await vscode.window.showInputBox({
+        title: 'solved.ac API 키',
+        prompt: 'backstage.solved.ac 에서 받은 키. SecretStorage에만 저장합니다. 비우고 Enter면 지웁니다',
+        password: true,
+        ignoreFocusOut: true,
+      })
+      if (key === undefined) return
+      if (key.trim()) await ctx.secrets.store(SolvedSecret, key.trim())
+      else await ctx.secrets.delete(SolvedSecret)
+      await applySolvedAuth()
+      void vscode.window.showInformationMessage(key.trim() ? 'PS Trail : solved.ac API 키를 저장했습니다' : 'PS Trail : solved.ac API 키를 지웠습니다')
+    })),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('psTrail.solvedAcAuthHeader')) void applySolvedAuth()
+    }),
     vscode.commands.registerCommand('psTrail.setAnthropicKey', guard(async () => {
       const key = await vscode.window.showInputBox({ title: 'Anthropic API 키', prompt: 'SecretStorage에만 저장합니다', password: true, ignoreFocusOut: true })
       if (key?.trim()) {
@@ -56,9 +73,18 @@ export function activate(ctx: vscode.ExtensionContext): void {
     }),
   )
   reportLanguageProblems()
+  void applySolvedAuth()
 }
 
 export function deactivate(): void {}
+
+const SolvedSecret = 'psTrail.solvedAcKey'
+
+async function applySolvedAuth(): Promise<void> {
+  const key = await context.secrets.get(SolvedSecret)
+  const template = config().get<string>('solvedAcAuthHeader', 'Authorization: Bearer {key}')
+  setSolvedAcAuth(key ? parseAuthHeader(template, key) : undefined)
+}
 
 function config() {
   return vscode.workspace.getConfiguration('psTrail')

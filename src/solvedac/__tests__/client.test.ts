@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fetchSolvedProblem, searchSolvedProblems, SolvedAcBlockedError, solvedSearchUrl, tierOf, tierShort } from '../client'
+import { fetchSolvedProblem, parseAuthHeader, setSolvedAcAuth, searchSolvedProblems, SolvedAcBlockedError, solvedSearchUrl, tierOf, tierShort } from '../client'
 
 const json = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch
 // 12-18에 받은 봇 확인 응답과 같은 모양
@@ -40,5 +40,26 @@ describe('client', () => {
 
   it('브라우저 검색 URL', () => {
     expect(solvedSearchUrl('tier:g5..g1 #dp')).toBe('https://solved.ac/search?query=tier%3Ag5..g1+%23dp')
+  })
+})
+
+describe('API 키', () => {
+  it('헤더 형식에 키를 넣음', () => {
+    expect(parseAuthHeader('Authorization: Bearer {key}', 'abc')).toEqual({ name: 'Authorization', value: 'Bearer abc' })
+    expect(parseAuthHeader('x-api-key: {key}', 'abc')).toEqual({ name: 'x-api-key', value: 'abc' })
+    expect(parseAuthHeader('잘못된 형식', 'abc')).toBeUndefined()
+    expect(parseAuthHeader('Authorization: Bearer {key}', '')).toBeUndefined()
+  })
+
+  it('설정하면 요청에 붙음', async () => {
+    let seen = ''
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      seen = new Headers(init.headers).get('authorization') ?? ''
+      return new Response(JSON.stringify(raw), { status: 200, headers: { 'content-type': 'application/json' } })
+    }) as unknown as typeof fetch
+    setSolvedAcAuth({ name: 'Authorization', value: 'Bearer k' })
+    await fetchSolvedProblem('1260', fetchImpl)
+    setSolvedAcAuth(undefined)
+    expect(seen).toBe('Bearer k')
   })
 })

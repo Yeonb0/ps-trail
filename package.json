@@ -52,6 +52,11 @@
         "command": "psTrail.setAnthropicKey",
         "title": "Anthropic API 키 설정",
         "category": "PS Trail"
+      },
+      {
+        "command": "psTrail.setSolvedAcKey",
+        "title": "solved.ac API 키 설정",
+        "category": "PS Trail"
       }
     ],
     "configuration": {
@@ -153,6 +158,11 @@
           "type": "string",
           "default": "claude-sonnet-5-5",
           "description": "hintProvider가 anthropic일 때 쓸 모델"
+        },
+        "psTrail.solvedAcAuthHeader": {
+          "type": "string",
+          "default": "Authorization: Bearer {key}",
+          "markdownDescription": "solved.ac API 키를 보낼 헤더 형식. `{key}` 자리에 키가 들어갑니다. backstage.solved.ac 개발자 문서의 인증 방식에 맞추세요 (예 : `x-api-key: {key}`)"
         }
       }
     },
