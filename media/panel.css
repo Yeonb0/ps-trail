@@ -1,0 +1,140 @@
+body {
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  line-height: 1.6;
+  padding: 0 16px 32px;
+}
+
+a {
+  color: var(--vscode-textLink-foreground);
+}
+
+header {
+  position: sticky;
+  top: 0;
+  background: var(--vscode-editor-background);
+  border-bottom: 1px solid var(--vscode-panel-border);
+  padding: 8px 0;
+  z-index: 1;
+}
+
+h1 {
+  font-size: 1.3em;
+  margin: 4px 0;
+}
+
+h2 {
+  font-size: 1.05em;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  padding-bottom: 4px;
+}
+
+.meta,
+.toolbar,
+.sample-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.toolbar {
+  margin-top: 6px;
+}
+
+.muted {
+  color: var(--vscode-descriptionForeground);
+}
+
+.spj {
+  color: var(--vscode-editorWarning-foreground);
+}
+
+button {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  border: none;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--vscode-button-hoverBackground);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+select {
+  color: var(--vscode-dropdown-foreground);
+  background: var(--vscode-dropdown-background);
+  border: 1px solid var(--vscode-dropdown-border);
+}
+
+.sample {
+  border: 1px solid var(--vscode-panel-border);
+  padding: 8px;
+  margin: 10px 0;
+}
+
+.io {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.label {
+  font-size: 0.85em;
+  color: var(--vscode-descriptionForeground);
+}
+
+pre {
+  font-family: var(--vscode-editor-font-family);
+  background: var(--vscode-textCodeBlock-background);
+  padding: 6px;
+  margin: 2px 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+pre .line.diff {
+  background: var(--vscode-diffEditor-removedTextBackground);
+}
+
+pre.error {
+  color: var(--vscode-errorForeground);
+  white-space: pre-wrap;
+}
+
+.badge.ac {
+  color: var(--vscode-testing-iconPassed);
+}
+
+.badge.wa,
+.badge.re,
+.badge.ce {
+  color: var(--vscode-testing-iconFailed);
+}
+
+.badge.tle,
+.badge.check {
+  color: var(--vscode-editorWarning-foreground);
+}
+
+.problem-text img {
+  max-width: 100%;
+}
+
+.problem-text table {
+  border-collapse: collapse;
+}
+
+.problem-text td,
+.problem-text th {
+  border: 1px solid var(--vscode-panel-border);
+  padding: 2px 6px;
+}

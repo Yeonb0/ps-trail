@@ -1,4 +1,4 @@
-import * as cheerio from 'cheerio'
+import * as cheerio from 'cheerio/slim'
 import { ParseError, type Judge, type Problem, type ProblemSection, type Sample } from './types'
 
 export const BojOrigin = 'https://www.acmicpc.net'

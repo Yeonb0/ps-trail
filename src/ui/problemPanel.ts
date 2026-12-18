@@ -1,0 +1,163 @@
+import { randomBytes } from 'node:crypto'
+import * as path from 'node:path'
+import * as vscode from 'vscode'
+import { judgeSample, sampleTimeLimit, withTrailingNewline, type SampleVerdict } from '../core/verdict'
+import type { Problem } from '../judges/types'
+import type { LanguageDef } from '../languages/registry'
+import { prepare, run } from '../languages/runner'
+import { renderPanelHtml } from './render'
+
+export interface PanelTarget {
+  root: string
+  problem: Problem
+  file: string
+  lang: LanguageDef
+}
+
+export interface PanelHooks {
+  Languages: () => LanguageDef[]
+  timeMultiplier: () => number
+  switchLanguage: (target: PanelTarget, langId: string) => Promise<void>
+  setRunning: (running: boolean) => void
+}
+
+type Incoming =
+  | { type: 'run', index: number }
+  | { type: 'runAll' }
+  | { type: 'switchLang', lang: string }
+
+// 웹뷰 하나를 재사용하고, 문제를 바꾸면 내용만 교체한다
+export class ProblemPanel implements vscode.Disposable {
+  private static current: ProblemPanel | undefined
+
+  private target: PanelTarget
+  private busy = false
+  private readonly Disposables: vscode.Disposable[] = []
+
+  static show(context: vscode.ExtensionContext, target: PanelTarget, hooks: PanelHooks): ProblemPanel {
+    if (ProblemPanel.current) {
+      ProblemPanel.current.setTarget(target)
+      ProblemPanel.current.panel.reveal(vscode.ViewColumn.Two, true)
+      return ProblemPanel.current
+    }
+    const panel = vscode.window.createWebviewPanel(
+      'psTrail.problem',
+      target.problem.title,
+      { viewColumn: vscode.ViewColumn.Two, preserveFocus: true },
+      {
+        enableScripts: true,
+        retainContextWhenHidden: true,
+        localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')],
+      },
+    )
+    ProblemPanel.current = new ProblemPanel(context, panel, target, hooks)
+    return ProblemPanel.current
+  }
+
+  static get active(): ProblemPanel | undefined {
+    return ProblemPanel.current
+  }
+
+  private constructor(
+    private readonly context: vscode.ExtensionContext,
+    private readonly panel: vscode.WebviewPanel,
+    target: PanelTarget,
+    private readonly hooks: PanelHooks,
+  ) {
+    this.target = target
+    this.render()
+    this.Disposables.push(
+      panel.onDidDispose(() => this.dispose()),
+      panel.webview.onDidReceiveMessage((message: Incoming) => this.onMessage(message)),
+    )
+  }
+
+  get currentTarget(): PanelTarget {
+    return this.target
+  }
+
+  setTarget(target: PanelTarget): void {
+    this.target = target
+    this.render()
+  }
+
+  // 뒤에서 새로 받은 문제가 지금 보고 있는 문제일 때만 바꾼다
+  updateProblem(problem: Problem): void {
+    if (problem.judge !== this.target.problem.judge || problem.id !== this.target.problem.id) return
+    this.setTarget({ ...this.target, problem })
+  }
+
+  private render(): void {
+    const webview = this.panel.webview
+    const media = (name: string) => webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, 'media', name)).toString()
+    this.panel.title = `${this.target.problem.id} ${this.target.problem.title}`
+    webview.html = renderPanelHtml({
+      problem: this.target.problem,
+      fileName: path.basename(this.target.file),
+      langId: this.target.lang.id,
+      Languages: this.hooks.Languages().map((lang) => ({ id: lang.id, name: lang.name })),
+      cspSource: webview.cspSource,
+      nonce: randomBytes(16).toString('base64'),
+      scriptUri: media('panel.js'),
+      styleUri: media('panel.css'),
+    })
+  }
+
+  private async onMessage(message: Incoming): Promise<void> {
+    if (message.type === 'switchLang') {
+      await this.hooks.switchLanguage(this.target, message.lang)
+      return
+    }
+    const Indices = message.type === 'runAll'
+      ? this.target.problem.Samples.map((_, i) => i)
+      : [message.index]
+    await this.runSamples(Indices)
+  }
+
+  private post(message: unknown): void {
+    void this.panel.webview.postMessage(message)
+  }
+
+  private async runSamples(Indices: number[]): Promise<void> {
+    if (this.busy || Indices.length === 0) return
+    this.busy = true
+    this.post({ type: 'busy', busy: true })
+    this.hooks.setRunning(true)
+    const { root, problem, file, lang } = this.target
+    try {
+      await saveIfDirty(file)
+      for (const index of Indices) this.post({ type: 'running', index })
+
+      const prepared = await prepare(file, lang, path.join(root, '.pstrail', 'build'))
+      const limit = sampleTimeLimit(problem.timeLimitMs, lang.timeFactor, this.hooks.timeMultiplier())
+
+      for (const index of Indices) {
+        const sample = problem.Samples[index]
+        if (!sample) continue
+        const verdict: SampleVerdict = prepared.kind === 'compile-error'
+          ? judgeSample(prepared, sample.output, problem.isSpecialJudge)
+          : judgeSample(await run(prepared, withTrailingNewline(sample.input), limit), sample.output, problem.isSpecialJudge)
+        this.post({ type: 'verdict', index, verdict })
+      }
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      void vscode.window.showErrorMessage(`PS Trail : 실행하지 못했습니다 : ${message}`)
+      for (const index of Indices) this.post({ type: 'verdict', index, verdict: { status: 're', stdout: '', stderr: message } })
+    } finally {
+      this.busy = false
+      this.post({ type: 'busy', busy: false })
+      this.hooks.setRunning(false)
+    }
+  }
+
+  dispose(): void {
+    if (ProblemPanel.current === this) ProblemPanel.current = undefined
+    this.panel.dispose()
+    while (this.Disposables.length > 0) this.Disposables.pop()?.dispose()
+  }
+}
+
+async function saveIfDirty(file: string): Promise<void> {
+  const document = vscode.workspace.textDocuments.find((doc) => path.normalize(doc.uri.fsPath) === path.normalize(file))
+  if (document?.isDirty) await document.save()
+}
