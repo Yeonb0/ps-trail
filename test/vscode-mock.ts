@@ -109,3 +109,4 @@ export const Panels: { html: string, Posted: unknown[], title: string }[] = []
   }
 }
 ;(window as Record<string, unknown>).registerWebviewPanelSerializer = () => ({ dispose() {} })
+;(window as Record<string, unknown>).createOutputChannel = () => ({ appendLine() {}, show() {}, dispose() {} })

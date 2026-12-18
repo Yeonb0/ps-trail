@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import * as path from 'node:path'
 import * as vscode from 'vscode'
 import { parseProblemRef, UnsupportedJudgeError, type ProblemRef } from './core/problemRef'
@@ -10,8 +12,8 @@ import { loadTrail } from './trail/store'
 import { ensureProblemDoc, ensureProblemFile, findExistingProblemFile, findProblemFolder, legacyFolder, problemFolder, tierFolderName } from './workspace/files'
 import { DoctorPanel } from './ui/doctorPanel'
 import { ProblemPanel, type PanelHooks, type PanelTarget } from './ui/problemPanel'
-import { parseAuthHeader, setSolvedAcAuth } from './solvedac/client'
-import { createSession, solvedMeta, type Session } from './ui/session'
+import { checkSolvedConnection, parseAuthHeader, setSolvedAcApiBase, setSolvedAcAuth } from './solvedac/client'
+import { createSession, resetSolvedMemo, solvedLog, solvedMeta, type Session } from './ui/session'
 import { SidebarProvider } from './ui/sidebar'
 
 let context: vscode.ExtensionContext
@@ -55,8 +57,19 @@ export function activate(ctx: vscode.ExtensionContext): void {
       void vscode.window.showInformationMessage(key.trim() ? 'PS Trail : solved.ac API 키를 저장했습니다' : 'PS Trail : solved.ac API 키를 지웠습니다')
     })),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration('psTrail.solvedAcAuthHeader')) void applySolvedAuth()
+      if (event.affectsConfiguration('psTrail.solvedAcAuthHeader') || event.affectsConfiguration('psTrail.solvedAcApiBase')) void applySolvedAuth()
     }),
+    vscode.commands.registerCommand('psTrail.checkSolvedAc', guard(async () => {
+      await applySolvedAuth()
+      const result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'solved.ac 연결 확인 중' }, () => checkSolvedConnection())
+      const log = solvedLog()
+      log.appendLine(`[${new Date().toLocaleTimeString()}] 연결 확인 : ${result.url}`)
+      log.appendLine(`  키 ${result.usedKey ? `사용 (헤더 ${result.headerName})` : '없음'} → ${result.message}`)
+      log.show(true)
+      const text = `solved.ac ${result.ok ? '연결됨' : '연결 실패'} (키 ${result.usedKey ? `사용, 헤더 ${result.headerName}` : '없음'}) : ${result.message}`
+      if (result.ok) void vscode.window.showInformationMessage(text)
+      else void vscode.window.showErrorMessage(text)
+    })),
     vscode.commands.registerCommand('psTrail.setAnthropicKey', guard(async () => {
       const key = await vscode.window.showInputBox({ title: 'Anthropic API 키', prompt: 'SecretStorage에만 저장합니다', password: true, ignoreFocusOut: true })
       if (key?.trim()) {
@@ -103,6 +116,8 @@ async function applySolvedAuth(): Promise<void> {
   const key = await context.secrets.get(SolvedSecret)
   const template = config().get<string>('solvedAcAuthHeader', 'Authorization: Bearer {key}')
   setSolvedAcAuth(key ? parseAuthHeader(template, key) : undefined)
+  setSolvedAcApiBase(config().get<string>('solvedAcApiBase', ''))
+  resetSolvedMemo()
 }
 
 function config() {
@@ -214,6 +229,10 @@ async function openProblemCommand(given?: string, restoreInto?: vscode.WebviewPa
   // 문제 폴더 : 이미 있으면 그대로 (티어가 바뀌어도 옮기지 않음), 없으면 solved.ac 티어로, 모르면 물어본다
   const meta = await solvedMeta(root, ref.id)
   let folder = await findProblemFolder(root, ref)
+  // 티어를 몰라 Unrated에 넣었던 문제는, 이제 티어를 알면 제자리로 옮긴다 (티어가 바뀐 경우는 옮기지 않음)
+  if (folder && meta && path.basename(path.dirname(folder)) === 'Unrated' && tierFolderName(meta.level) !== 'Unrated') {
+    folder = await moveOutOfUnrated(folder, problemFolder(root, ref, tierFolderName(meta.level)), tierOf(meta.level)?.label)
+  }
   if (!folder) {
     const tierFolder = meta ? tierFolderName(meta.level) : await askTierFolder(ref.id)
     if (!tierFolder) return
@@ -237,6 +256,32 @@ async function openProblemCommand(given?: string, restoreInto?: vscode.WebviewPa
   }
   await showTarget(target)
   sidebar.refresh()
+}
+
+async function moveOutOfUnrated(from: string, to: string, tierLabel?: string): Promise<string> {
+  if (existsSync(to)) return from
+  try {
+    await mkdir(path.dirname(to), { recursive: true })
+    await rename(from, to)
+  } catch {
+    return from
+  }
+  // 열려 있던 편집기 탭은 옛 경로라 닫는다
+  for (const tab of vscode.window.tabGroups.all.flatMap((g) => g.tabs)) {
+    const uri = (tab.input as { uri?: vscode.Uri } | undefined)?.uri
+    if (uri && path.normalize(uri.fsPath).startsWith(path.normalize(from) + path.sep)) await vscode.window.tabGroups.close(tab)
+  }
+  if (tierLabel) {
+    const readme = path.join(to, 'README.md')
+    try {
+      const text = await readFile(readme, 'utf8')
+      await writeFile(readme, text.replace(/^# \[Unrated \//, `# [${tierLabel} /`))
+    } catch {
+      // README가 없으면 넘어간다
+    }
+  }
+  void vscode.window.showInformationMessage(`PS Trail : 티어를 알게 되어 ${path.basename(path.dirname(to))} 폴더로 옮겼습니다`)
+  return to
 }
 
 // 폴더 이름 (Gold1) → 표시용 (Gold I)

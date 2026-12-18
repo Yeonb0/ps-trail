@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fetchSolvedProblem, parseAuthHeader, setSolvedAcAuth, searchSolvedProblems, SolvedAcBlockedError, solvedSearchUrl, tierOf, tierShort } from '../client'
+import { checkSolvedConnection, setSolvedAcApiBase, fetchSolvedProblem, parseAuthHeader, setSolvedAcAuth, searchSolvedProblems, SolvedAcBlockedError, solvedSearchUrl, tierOf, tierShort } from '../client'
 
 const json = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch
 // 12-18에 받은 봇 확인 응답과 같은 모양
@@ -61,5 +61,32 @@ describe('API 키', () => {
     await fetchSolvedProblem('1260', fetchImpl)
     setSolvedAcAuth(undefined)
     expect(seen).toBe('Bearer k')
+  })
+})
+
+describe('연결 확인', () => {
+  it('성공하면 제목과 티어', async () => {
+    const result = await checkSolvedConnection(json({ ...raw, problemId: 1000, titleKo: 'A+B', level: 1 }))
+    expect(result).toMatchObject({ ok: true, usedKey: false, message: '성공 : A+B (Bronze V), 태그 1개' })
+  })
+
+  it('실패하면 이유 (봇 확인 · 401 · 그 밖)', async () => {
+    expect((await checkSolvedConnection(challenge)).message).toMatch(/HTTP 403, 봇 확인/)
+    const unauthorized = (async () => new Response('{"error":"bad"}', { status: 401, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch
+    expect((await checkSolvedConnection(unauthorized)).message).toMatch(/401/)
+    const notFound = (async () => new Response('{"message":"no route"}', { status: 404, headers: { 'content-type': 'application/json' } })) as unknown as typeof fetch
+    expect((await checkSolvedConnection(notFound)).message).toMatch(/HTTP 404 .*no route/)
+  })
+
+  it('API 주소를 바꿀 수 있음', async () => {
+    let seen = ''
+    const fetchImpl = (async (url: string) => {
+      seen = url
+      return new Response(JSON.stringify(raw), { status: 200, headers: { 'content-type': 'application/json' } })
+    }) as unknown as typeof fetch
+    setSolvedAcApiBase('https://api.example.com/v3/')
+    await checkSolvedConnection(fetchImpl)
+    setSolvedAcApiBase(undefined)
+    expect(seen).toBe('https://api.example.com/v3/problem/show?problemId=1000')
   })
 })

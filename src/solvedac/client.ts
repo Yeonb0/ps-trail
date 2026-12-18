@@ -48,12 +48,17 @@ export interface SearchResult {
 
 export class SolvedAcBlockedError extends Error {
   constructor(public readonly status: number) {
-    super('solved.ac가 프로그램 요청을 막고 있습니다 (봇 확인). 직접 고르거나 브라우저에서 검색하세요.')
+    super(`solved.ac가 프로그램 요청을 막고 있습니다 (HTTP ${status}, 봇 확인 페이지). 직접 고르거나 브라우저에서 검색하세요.`)
     this.name = 'SolvedAcBlockedError'
   }
 }
 
-const ApiBase = 'https://solved.ac/api/v3'
+export const DefaultApiBase = 'https://solved.ac/api/v3'
+let ApiBase = DefaultApiBase
+
+export function setSolvedAcApiBase(base: string | undefined): void {
+  ApiBase = (base || DefaultApiBase).replace(/\/+$/, '')
+}
 
 // 공식 API 키 (backstage.solved.ac 에서 앱 등록). 헤더 형식은 psTrail.solvedAcAuthHeader 로 정한다
 let AuthHeader: { name: string, value: string } | undefined
@@ -111,7 +116,10 @@ async function getJson<T>(path: string, fetchImpl: typeof fetch): Promise<T> {
     if (response.status === 403 || response.status === 503 || response.status === 429 || type.includes('html')) throw new SolvedAcBlockedError(response.status)
   }
   if (response.status === 401) throw new Error('solved.ac API 키가 맞지 않습니다 (HTTP 401). 키와 psTrail.solvedAcAuthHeader 형식을 확인하세요')
-  if (!response.ok) throw new Error(`solved.ac 요청 실패 : HTTP ${response.status}`)
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '')
+    throw new Error(`solved.ac 요청 실패 : HTTP ${response.status} ${detail.replace(/\s+/g, ' ').slice(0, 200)}`)
+  }
   return response.json() as Promise<T>
 }
 
@@ -132,4 +140,25 @@ export function solvedSearchUrl(query: string): string {
 
 export function solvedProblemUrl(id: string): string {
   return `https://solved.ac/search?${new URLSearchParams({ query: id })}`
+}
+
+export interface ConnectionCheck {
+  ok: boolean
+  url: string
+  usedKey: boolean
+  headerName?: string
+  message: string
+}
+
+// 연결 확인 : 1000번을 받아 보고 결과를 그대로 알려 준다 (키 값은 보여 주지 않음)
+export async function checkSolvedConnection(fetchImpl: typeof fetch = fetch): Promise<ConnectionCheck> {
+  const url = `${ApiBase}/problem/show?problemId=1000`
+  const base = { url, usedKey: AuthHeader !== undefined, headerName: AuthHeader?.name }
+  try {
+    const problem = await fetchSolvedProblem('1000', fetchImpl)
+    const tier = tierOf(problem.level)
+    return { ...base, ok: true, message: `성공 : ${problem.title} (${tier?.label ?? 'Unrated'}), 태그 ${problem.tags.length}개` }
+  } catch (err) {
+    return { ...base, ok: false, message: err instanceof Error ? err.message : String(err) }
+  }
 }

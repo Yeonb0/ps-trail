@@ -37,9 +37,25 @@ const now = () => new Date().toISOString()
 
 // solved.ac 문제 정보 캐시 (.pstrail/cache/solved-<id>.json). API가 막혀 있으면 undefined
 const SolvedMemo = new Map<string, SolvedProblem | null>()
+// 실패한 시각 : 1분 안에는 다시 묻지 않는다 (예전에는 한 번 실패하면 VS Code를 다시 켤 때까지 다시 묻지 않았음)
+const SolvedFailedAt = new Map<string, number>()
+let SolvedLog: vscode.OutputChannel | undefined
+
+export function solvedLog(): vscode.OutputChannel {
+  SolvedLog ??= vscode.window.createOutputChannel('PS Trail')
+  return SolvedLog
+}
+
+// API 키나 설정을 바꾸면 실패 기록을 지워 바로 다시 시도한다
+export function resetSolvedMemo(): void {
+  for (const [id, value] of SolvedMemo) if (value === null) SolvedMemo.delete(id)
+  SolvedFailedAt.clear()
+}
 
 export async function solvedMeta(root: string, id: string): Promise<SolvedProblem | undefined> {
-  if (SolvedMemo.has(id)) return SolvedMemo.get(id) ?? undefined
+  const memo = SolvedMemo.get(id)
+  if (memo) return memo
+  if (Date.now() - (SolvedFailedAt.get(id) ?? 0) < 60_000) return undefined
   const file = path.join(root, '.pstrail', 'cache', `solved-${id}.json`)
   try {
     const cached = JSON.parse(await readFile(file, 'utf8')) as SolvedProblem
@@ -54,8 +70,9 @@ export async function solvedMeta(root: string, id: string): Promise<SolvedProble
     await mkdir(path.dirname(file), { recursive: true })
     await writeFile(file, JSON.stringify(fresh, null, 2))
     return fresh
-  } catch {
-    SolvedMemo.set(id, null)
+  } catch (err) {
+    SolvedFailedAt.set(id, Date.now())
+    solvedLog().appendLine(`[${new Date().toLocaleTimeString()}] solved.ac 문제 ${id} : ${err instanceof Error ? err.message : String(err)}`)
     return undefined
   }
 }
@@ -195,7 +212,7 @@ export function createSession(deps: SessionDeps) {
 
     tierLabel(target: PanelTarget) {
       const meta = SolvedMemo.get(target.problem.id)
-      if (meta === undefined) void solvedMeta(target.root, target.problem.id)
+      if (!meta) void solvedMeta(target.root, target.problem.id)
       return meta ? tierOf(meta.level)?.label : undefined
     },
 
