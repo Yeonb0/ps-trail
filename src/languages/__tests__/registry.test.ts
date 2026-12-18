@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildVars, expandCommand, findLanguageByExt, getLanguage, splitCommand } from '../registry'
+import { buildVars, DefaultLanguages, expandCommand, findLanguageByExt, getLanguage, installHint, mergeLanguages, splitCommand } from '../registry'
 
 describe('splitCommand', () => {
   it('공백으로 나눔', () => {
@@ -25,6 +25,8 @@ describe('buildVars', () => {
     expect(Vars.out).toBe('C:\\ps\\.pstrail\\build\\h\\main.exe')
     expect(Vars.python).toBe('python')
     expect(Vars.class).toBe('Main')
+    expect(Vars.exe).toBe('.exe')
+    expect(Vars.sep).toBe('\\')
   })
 
   it('그 외는 확장자 없음과 python3', () => {
@@ -69,11 +71,70 @@ describe('기본 언어', () => {
     expect(findLanguageByExt('cpp')?.id).toBe('cpp')
     expect(findLanguageByExt('.cc')?.id).toBe('cpp')
     expect(findLanguageByExt('PY')?.id).toBe('py')
-    expect(findLanguageByExt('rs')).toBeUndefined()
+    expect(findLanguageByExt('rs')?.id).toBe('rust')
+    expect(findLanguageByExt('zig')).toBeUndefined()
+  })
+
+  it('12종 (Python · PyPy를 따로 세면 13개 정의)', () => {
+    expect(DefaultLanguages.map((lang) => lang.id)).toEqual([
+      'c', 'cpp', 'py', 'pypy', 'java', 'kotlin', 'rust', 'go', 'js', 'ts', 'cs', 'swift', 'ruby',
+    ])
+  })
+
+  it('.py는 Python이 먼저', () => {
+    expect(findLanguageByExt('py')?.id).toBe('py')
+  })
+
+  it('모든 언어에 진단 명령과 Windows 설치 안내', () => {
+    for (const lang of DefaultLanguages) {
+      expect(lang.version, lang.id).toBeTruthy()
+      expect(installHint(lang, 'win32'), lang.id).toBeTruthy()
+    }
+  })
+
+  it('모든 명령의 자리 표시자를 치환할 수 있음', () => {
+    const Vars = buildVars({ src: '/s/a', dir: '/d', platform: 'linux' })
+    for (const lang of DefaultLanguages) {
+      for (const cmd of [lang.compile, lang.run, lang.version]) {
+        if (cmd) expect(() => expandCommand(cmd, Vars), `${lang.id} : ${cmd}`).not.toThrow()
+      }
+    }
   })
 
   it('C++는 컴파일 명령이 있고 Python은 없음', () => {
     expect(getLanguage('cpp')?.compile).toBeTruthy()
     expect(getLanguage('py')?.compile).toBeUndefined()
+  })
+})
+
+describe('mergeLanguages', () => {
+  it('없으면 기본값 그대로', () => {
+    expect(mergeLanguages(DefaultLanguages, undefined).Languages).toEqual(DefaultLanguages)
+  })
+
+  it('같은 id는 바꾼 필드만 덮어씀', () => {
+    const { Languages, Problems } = mergeLanguages(DefaultLanguages, [{ id: 'cpp', compile: 'clang++ -O2 -o {out} {src}' }])
+    expect(Problems).toEqual([])
+    const cpp = getLanguage('cpp', Languages)!
+    expect(cpp.compile).toBe('clang++ -O2 -o {out} {src}')
+    expect(cpp.run).toBe('{out}')
+    expect(getLanguage('cpp')!.compile).toMatch(/^g\+\+/)
+  })
+
+  it('새 언어 추가, 확장자는 점 없이 소문자로', () => {
+    const { Languages } = mergeLanguages(DefaultLanguages, [{ id: 'lua', name: 'Lua', ext: ['.LUA'], run: 'lua {src}' }])
+    const lua = getLanguage('lua', Languages)!
+    expect(lua).toMatchObject({ ext: ['lua'], template: 'lua', timeFactor: 1 })
+  })
+
+  it('잘못된 항목은 이유와 함께 건너뜀', () => {
+    const { Languages, Problems } = mergeLanguages(DefaultLanguages, [{ name: 'x' }, { id: 'zig', name: 'Zig' }, { id: 'q', name: 'Q', ext: [], run: 'q' }])
+    expect(Languages.length).toBe(DefaultLanguages.length)
+    expect(Problems).toHaveLength(3)
+    expect(Problems[1]).toMatch(/ext, run/)
+  })
+
+  it('배열이 아니면 문제 보고', () => {
+    expect(mergeLanguages(DefaultLanguages, { id: 'x' }).Problems).toHaveLength(1)
   })
 })
