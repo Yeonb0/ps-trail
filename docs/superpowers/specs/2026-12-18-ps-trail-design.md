@@ -1,4 +1,4 @@
-# PS Trail (가칭) 설계
+# PS Trail 설계
 
 > 2026-12-18 · 상태 : 승인됨 (12-18)
 > solved.ac에 연동된 모든 저지에서 문제를 풀고, 틀리면 단계형 힌트를 받고, 맞히면 풀이 기록을 사이트 글 초안으로 올리는 VS Code 확장
@@ -212,7 +212,7 @@ interface Judge {
 
 ## 9. 제가 정한 것 (관리자님 확인용)
 
-- 이름 `PS Trail` (가칭), 저장소 `Yeonb0/ps-trail`
+- 이름 `PS Trail` (12-18 확정 : 나중에 BOJ 말고 다른 저지도 붙일 수 있게 저지 이름을 넣지 않음), 저장소 `Yeonb0/ps-trail`
 - TypeScript + esbuild 번들, VS Code `^1.95`, 코드 들여쓰기 2칸
 - AI 기본 제공자 `vscode.lm`, 선택으로 Anthropic API 키
 - 문제 파일 위치 `<judge>/<id>.<ext>`, 기록 위치 `.pstrail/`
