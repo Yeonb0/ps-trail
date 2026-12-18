@@ -1,11 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer, type Server } from 'node:http'
 
-// solved.ac 공식 API는 OAuth 2.0 (인가 코드). 확장은 PKCE를 쓰고, Client Secret이 있으면 같이 보낸다
-// 주소 · scope · 리디렉션은 문서를 확인하지 못해 설정으로 바꿀 수 있게 둔다
+// solved.ac 사용자 로그인 (선택) : OAuth 2.0 인가 코드 + PKCE (S256만). 문서 (backstage, 12-18) 기준
+// 토큰 교환은 앱이 x-client-id · x-client-secret 헤더로 자기를 밝힌다. 갱신 토큰은 offline.access scope일 때만 온다
+// 티어 · 태그 · 검색은 public이라 로그인 없이 앱 자격 증명만으로 된다
 
-// 공식 API를 쓰는 앱임을 밝히는 User-Agent (브라우저인 척하지 않는다)
-export const AppUserAgent = 'PS-Trail/0.1.0 (VS Code extension; +https://github.com/Yeonb0/ps-trail)'
+import { AppUserAgent } from './client'
 
 export const DefaultOAuth = {
   authorizeUrl: 'https://solved.ac/oauth/authorize',
@@ -15,7 +15,7 @@ export const DefaultOAuth = {
 
 export interface OAuthConfig {
   clientId: string
-  clientSecret?: string
+  clientSecret: string
   authorizeUrl: string
   tokenUrl: string
   redirectUri: string
@@ -65,11 +65,16 @@ interface RawToken {
 }
 
 async function postToken(config: OAuthConfig, params: Record<string, string>, fetchImpl: typeof fetch, now: number): Promise<Token> {
-  const body = new URLSearchParams({ client_id: config.clientId, ...params })
-  if (config.clientSecret) body.set('client_secret', config.clientSecret)
+  const body = new URLSearchParams(params)
   const response = await fetchImpl(config.tokenUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': AppUserAgent },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      'User-Agent': AppUserAgent,
+      'x-client-id': config.clientId,
+      'x-client-secret': config.clientSecret,
+    },
     body,
     signal: AbortSignal.timeout(15_000),
   })

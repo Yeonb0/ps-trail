@@ -56,23 +56,23 @@
         "category": "PS Trail"
       },
       {
-        "command": "psTrail.setSolvedAcKey",
-        "title": "solved.ac API 키 설정 (예전 방식)",
-        "category": "PS Trail"
-      },
-      {
         "command": "psTrail.checkSolvedAc",
         "title": "solved.ac 연결 확인",
         "category": "PS Trail"
       },
       {
         "command": "psTrail.loginSolvedAc",
-        "title": "solved.ac 로그인",
+        "title": "solved.ac 로그인 (선택)",
         "category": "PS Trail"
       },
       {
         "command": "psTrail.logoutSolvedAc",
         "title": "solved.ac 로그아웃",
+        "category": "PS Trail"
+      },
+      {
+        "command": "psTrail.setSolvedAcClient",
+        "title": "solved.ac 앱 설정 (Client ID · Secret)",
         "category": "PS Trail"
       }
     ],
@@ -176,25 +176,15 @@
           "default": "claude-sonnet-5-5",
           "description": "hintProvider가 anthropic일 때 쓸 모델"
         },
-        "psTrail.solvedAcAuthHeader": {
-          "type": "string",
-          "default": "Authorization: Bearer {key}",
-          "markdownDescription": "solved.ac API 키를 보낼 헤더 형식. `{key}` 자리에 키가 들어갑니다. backstage.solved.ac 개발자 문서의 인증 방식에 맞추세요 (예 : `x-api-key: {key}`)"
-        },
-        "psTrail.solvedAcApiBase": {
-          "type": "string",
-          "default": "",
-          "markdownDescription": "solved.ac API 주소. 비우면 로그인했을 때는 `https://solved.ac/api/v4`, 아니면 `https://solved.ac/api/v3`"
-        },
         "psTrail.solvedAcClientId": {
           "type": "string",
           "default": "",
-          "description": "solved.ac OAuth 앱의 Client ID (backstage.solved.ac). Client Secret은 로그인 때 묻고 SecretStorage에만 저장합니다"
+          "description": "solved.ac 앱 Client ID (backstage.solved.ac → 애플리케이션). Secret은 PS Trail : solved.ac 앱 설정 으로 넣고 SecretStorage에만 저장합니다"
         },
         "psTrail.solvedAcScope": {
           "type": "string",
           "default": "",
-          "description": "solved.ac OAuth scope (문서에 필요한 scope가 있으면)"
+          "description": "로그인할 때 요청할 scope (공백으로 구분). 비우면 offline.access (갱신 토큰용)"
         },
         "psTrail.solvedAcRedirectUri": {
           "type": "string",

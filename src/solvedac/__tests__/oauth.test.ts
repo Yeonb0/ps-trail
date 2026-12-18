@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { buildAuthorizeUrl, createPkce, DefaultOAuth, exchangeCode, needsRefresh, refreshToken, waitForCallback, type OAuthConfig } from '../oauth'
 
-const config: OAuthConfig = { clientId: 'cid', ...DefaultOAuth, redirectUri: 'http://127.0.0.1:54399/callback' }
+const config: OAuthConfig = { clientId: 'cid', clientSecret: 'sec', ...DefaultOAuth, redirectUri: 'http://127.0.0.1:54399/callback' }
 
 describe('PKCE · 인가 URL', () => {
   it('challenge = base64url(sha256(verifier))', () => {
@@ -22,18 +22,21 @@ describe('PKCE · 인가 URL', () => {
 })
 
 describe('토큰', () => {
-  it('인가 코드 → 토큰 (form, PKCE, secret)', async () => {
+  it('인가 코드 → 토큰 (form + PKCE, 앱은 x-client-id · x-client-secret 헤더로)', async () => {
     let sent: URLSearchParams | undefined
+    let headers: Headers | undefined
     const fetchImpl = (async (url: string, init: RequestInit) => {
       expect(url).toBe('https://solved.ac/api/v4/oauth/token')
       sent = init.body as URLSearchParams
+      headers = new Headers(init.headers)
       return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_in: 3600, token_type: 'Bearer' }))
     }) as unknown as typeof fetch
-    const token = await exchangeCode({ ...config, clientSecret: 'sec' }, 'code1', 'ver', fetchImpl, 1000)
+    const token = await exchangeCode(config, 'code1', 'ver', fetchImpl, 1000)
     expect(Object.fromEntries(sent!)).toEqual({
-      client_id: 'cid', client_secret: 'sec', grant_type: 'authorization_code', code: 'code1',
-      redirect_uri: 'http://127.0.0.1:54399/callback', code_verifier: 'ver',
+      grant_type: 'authorization_code', code: 'code1', redirect_uri: 'http://127.0.0.1:54399/callback', code_verifier: 'ver',
     })
+    expect(headers!.get('x-client-id')).toBe('cid')
+    expect(headers!.get('x-client-secret')).toBe('sec')
     expect(token).toEqual({ accessToken: 'a', refreshToken: 'r', expiresAt: 3_601_000, tokenType: 'Bearer' })
   })
 

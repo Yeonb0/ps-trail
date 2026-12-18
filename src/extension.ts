@@ -12,7 +12,7 @@ import { loadTrail } from './trail/store'
 import { ensureProblemDoc, ensureProblemFile, findExistingProblemFile, findProblemFolder, legacyFolder, problemFolder, tierFolderName } from './workspace/files'
 import { DoctorPanel } from './ui/doctorPanel'
 import { ProblemPanel, type PanelHooks, type PanelTarget } from './ui/problemPanel'
-import { checkSolvedConnection, parseAuthHeader, setSolvedAcApiBase, setSolvedAcAuth } from './solvedac/client'
+import { checkSolvedConnection, setSolvedAcCredentials, setSolvedAcUserToken } from './solvedac/client'
 import { buildAuthorizeUrl, createPkce, createState, DefaultOAuth, exchangeCode, needsRefresh, refreshToken, waitForCallback, type OAuthConfig, type Token } from './solvedac/oauth'
 import { createSession, resetSolvedMemo, solvedLog, solvedMeta, type Session } from './ui/session'
 import { SidebarProvider } from './ui/sidebar'
@@ -44,22 +44,9 @@ export function activate(ctx: vscode.ExtensionContext): void {
   ctx.subscriptions.push(
     vscode.commands.registerCommand('psTrail.publishDraft', guard((uri?: vscode.Uri) => session.publishDraft(uri))),
     vscode.commands.registerCommand('psTrail.searchSolved', guard(() => session.searchSolved())),
-    vscode.commands.registerCommand('psTrail.setSolvedAcKey', guard(async () => {
-      const key = await vscode.window.showInputBox({
-        title: 'solved.ac API 키',
-        prompt: 'backstage.solved.ac 에서 받은 키. SecretStorage에만 저장합니다. 비우고 Enter면 지웁니다',
-        password: true,
-        ignoreFocusOut: true,
-      })
-      if (key === undefined) return
-      if (key.trim()) await ctx.secrets.store(SolvedSecret, key.trim())
-      else await ctx.secrets.delete(SolvedSecret)
-      await applySolvedAuth()
-      void vscode.window.showInformationMessage(key.trim() ? 'PS Trail : solved.ac API 키를 저장했습니다' : 'PS Trail : solved.ac API 키를 지웠습니다')
-    })),
+    vscode.commands.registerCommand('psTrail.setSolvedAcClient', guard(setSolvedAcClient)),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration('psTrail.solvedAcAuthHeader') || event.affectsConfiguration('psTrail.solvedAcApiBase')) void applySolvedAuth()
-      if (event.affectsConfiguration('psTrail.solvedAcClientId')) void context.globalState.update('solvedAcSecretAsked', false)
+      if (event.affectsConfiguration('psTrail.solvedAcClientId')) void applySolvedAuth()
     }),
     vscode.commands.registerCommand('psTrail.loginSolvedAc', guard(loginSolvedAc)),
     vscode.commands.registerCommand('psTrail.logoutSolvedAc', guard(async () => {
@@ -72,10 +59,11 @@ export function activate(ctx: vscode.ExtensionContext): void {
       const result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'solved.ac 연결 확인 중' }, () => checkSolvedConnection())
       const log = solvedLog()
       log.appendLine(`[${new Date().toLocaleTimeString()}] 연결 확인 : ${result.url}`)
-      const mode = (await context.secrets.get(TokenSecret)) ? 'OAuth 로그인' : (await context.secrets.get(SolvedSecret)) ? '예전 API 키 (로그인 안 됨)' : '없음 (로그인 안 됨)'
+      const hasApp = Boolean(config().get<string>('solvedAcClientId', '') && (await context.secrets.get(ClientSecretKey)))
+      const mode = !hasApp ? '앱 설정 없음' : (await context.secrets.get(TokenSecret)) ? '앱 + 로그인' : '앱 (로그인 없이도 티어 · 태그 · 검색 가능)'
       log.appendLine(`  인증 : ${mode} → ${result.message}`)
       log.show(true)
-      const text = `solved.ac ${result.ok ? '연결됨' : '연결 실패'} (인증 : ${mode}) : ${result.message}${mode.includes('로그인 안 됨') ? ' → PS Trail : solved.ac 로그인 을 실행하세요' : ''}`
+      const text = `solved.ac ${result.ok ? '연결됨' : '연결 실패'} (인증 : ${mode}) : ${result.message}${hasApp ? '' : ' → PS Trail : solved.ac 앱 설정 을 실행하세요'}`
       if (result.ok) void vscode.window.showInformationMessage(text)
       else void vscode.window.showErrorMessage(text)
     })),
@@ -119,22 +107,20 @@ export function activate(ctx: vscode.ExtensionContext): void {
 
 export function deactivate(): void {}
 
-const SolvedSecret = 'psTrail.solvedAcKey'
 
 const TokenSecret = 'psTrail.solvedAcToken'
 const ClientSecretKey = 'psTrail.solvedAcClientSecret'
-// OAuth 로그인 뒤 기본 API 주소 (토큰 엔드포인트가 v4라서 v4로 둔다. 다르면 psTrail.solvedAcApiBase)
-const OAuthApiBase = 'https://solved.ac/api/v4'
 
 async function oauthConfig(): Promise<OAuthConfig> {
   const c = config()
   return {
     clientId: c.get<string>('solvedAcClientId', ''),
-    clientSecret: (await context.secrets.get(ClientSecretKey)) || undefined,
+    clientSecret: (await context.secrets.get(ClientSecretKey)) ?? '',
     authorizeUrl: c.get<string>('solvedAcAuthorizeUrl', '') || DefaultOAuth.authorizeUrl,
     tokenUrl: c.get<string>('solvedAcTokenUrl', '') || DefaultOAuth.tokenUrl,
     redirectUri: c.get<string>('solvedAcRedirectUri', '') || DefaultOAuth.redirectUri,
-    scope: c.get<string>('solvedAcScope', '') || undefined,
+    // offline.access가 있어야 갱신 토큰이 온다 (없으면 1시간마다 다시 로그인)
+    scope: c.get<string>('solvedAcScope', '') || 'offline.access',
   }
 }
 
@@ -154,37 +140,43 @@ async function loadToken(): Promise<Token | undefined> {
   }
 }
 
-// OAuth 토큰이 있으면 그것을, 없으면 예전 API 키 설정을 쓴다
+// 앱 자격 증명 (Client ID · Secret) 은 모든 요청에, 로그인 토큰은 있으면 같이
 async function applySolvedAuth(): Promise<void> {
-  const token = await loadToken()
-  const base = config().get<string>('solvedAcApiBase', '')
-  if (token) {
-    setSolvedAcAuth({ name: 'Authorization', value: `${token.tokenType === 'bearer' ? 'Bearer' : token.tokenType} ${token.accessToken}` })
-    setSolvedAcApiBase(base || OAuthApiBase)
-  } else {
-    const key = await context.secrets.get(SolvedSecret)
-    const template = config().get<string>('solvedAcAuthHeader', 'Authorization: Bearer {key}')
-    setSolvedAcAuth(key ? parseAuthHeader(template, key) : undefined)
-    setSolvedAcApiBase(base)
-  }
+  const clientId = config().get<string>('solvedAcClientId', '')
+  const clientSecret = (await context.secrets.get(ClientSecretKey)) ?? ''
+  setSolvedAcCredentials(clientId && clientSecret ? { clientId, clientSecret } : undefined)
+  const token = clientId && clientSecret ? await loadToken() : undefined
+  setSolvedAcUserToken(token?.accessToken)
   resetSolvedMemo()
 }
 
-async function loginSolvedAc(): Promise<void> {
+// backstage.solved.ac 에서 등록한 앱의 Client ID와 Secret. Secret은 SecretStorage에만
+async function setSolvedAcClient(): Promise<boolean> {
   const c = config()
-  if (!c.get<string>('solvedAcClientId', '')) {
-    const id = await vscode.window.showInputBox({ title: 'solved.ac Client ID', prompt: 'backstage.solved.ac 에서 등록한 앱의 Client ID', ignoreFocusOut: true })
-    if (!id?.trim()) return
-    await c.update('solvedAcClientId', id.trim(), vscode.ConfigurationTarget.Global)
-  }
-  if (!context.globalState.get<boolean>('solvedAcSecretAsked')) {
-    const secret = await vscode.window.showInputBox({
-      title: 'solved.ac Client Secret', prompt: '앱에 Client Secret이 있으면 붙여 넣으세요 (SecretStorage에만 저장). 없으면 비우고 Enter',
-      password: true, ignoreFocusOut: true,
-    })
-    if (secret === undefined) return
-    if (secret.trim()) await context.secrets.store(ClientSecretKey, secret.trim())
-    await context.globalState.update('solvedAcSecretAsked', true)
+  const id = await vscode.window.showInputBox({
+    title: 'solved.ac 앱 설정 (1/2) : Client ID', prompt: 'backstage.solved.ac → 애플리케이션 에서 등록한 앱의 Client ID',
+    value: c.get<string>('solvedAcClientId', ''), ignoreFocusOut: true,
+  })
+  if (!id?.trim()) return false
+  const secret = await vscode.window.showInputBox({
+    title: 'solved.ac 앱 설정 (2/2) : Client Secret', prompt: 'SecretStorage에만 저장합니다. 비우고 Enter면 지금 값을 그대로 둡니다',
+    password: true, ignoreFocusOut: true,
+  })
+  if (secret === undefined) return false
+  await c.update('solvedAcClientId', id.trim(), vscode.ConfigurationTarget.Global)
+  if (secret.trim()) await context.secrets.store(ClientSecretKey, secret.trim())
+  await applySolvedAuth()
+  const result = await checkSolvedConnection()
+  solvedLog().appendLine(`[${new Date().toLocaleTimeString()}] 앱 설정 후 확인 : ${result.url} → ${result.message}`)
+  if (result.ok) void vscode.window.showInformationMessage(`PS Trail : solved.ac 연결됨. ${result.message}`)
+  else void vscode.window.showErrorMessage(`PS Trail : solved.ac에 연결하지 못했습니다 : ${result.message}`)
+  return result.ok
+}
+
+// 선택 : 사용자 로그인. 티어 · 태그에는 필요 없고, 나중에 "내가 푼 문제" 같은 기능에 쓴다
+async function loginSolvedAc(): Promise<void> {
+  if (!config().get<string>('solvedAcClientId', '') || !(await context.secrets.get(ClientSecretKey))) {
+    if (!(await setSolvedAcClient())) return
   }
   const oauth = await oauthConfig()
   const { verifier, challenge } = createPkce()
@@ -204,7 +196,7 @@ async function loginSolvedAc(): Promise<void> {
   const result = await checkSolvedConnection()
   solvedLog().appendLine(`[${new Date().toLocaleTimeString()}] 로그인 후 확인 : ${result.url} → ${result.message}`)
   if (result.ok) void vscode.window.showInformationMessage(`PS Trail : solved.ac 로그인 완료. ${result.message}`)
-  else void vscode.window.showWarningMessage(`PS Trail : 로그인은 됐지만 문제 정보를 받지 못했습니다 : ${result.message}. API 주소 (psTrail.solvedAcApiBase) 를 문서와 맞춰 주세요`)
+  else void vscode.window.showWarningMessage(`PS Trail : 로그인은 됐지만 문제 정보를 받지 못했습니다 : ${result.message}`)
 }
 
 function config() {
