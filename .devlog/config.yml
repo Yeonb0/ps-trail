@@ -1,0 +1,51 @@
+project: ps-trail
+title: PS Trail
+blog:
+  type: astro
+  repo: Yeonb0/yeonbora-site
+  branch: main
+  posts_dir: apps/site/src/content/posts/site
+  tags: [VS Code, TypeScript]
+sources:
+  planning: [docs/superpowers/specs/**, docs/superpowers/plans/**, README.md]
+current_phase: 1
+phases:
+  - id: 1
+    title: BOJ 문제 하나를 끝까지
+    goal: 번호를 넣으면 본문과 예제가 뜨고 C++ · Python으로 판정된다
+    done:
+      - 번호 입력 → 본문 · 예제 로드
+      - C++ · Python 예제 실행 · 판정
+      - 실행 중 에디터가 멈추지 않음
+  - id: 2
+    title: 언어 12종 + 환경 진단
+    goal: 12개 언어가 같은 방식으로 돌고, 빠진 도구를 알려 준다
+    done:
+      - 12개 언어 A+B 예제 통과 (Windows)
+      - 환경 진단이 빠진 도구와 설치 명령 안내
+  - id: 3
+    title: 제출 추적 + 단계형 힌트
+    goal: 틀리면 답 대신 한 단계씩 짚어 준다
+    done:
+      - BOJ 제출 결과 자동 감지
+      - 힌트 ① 방향 ② 위치 ③ 반례 동작
+      - 3줄 넘는 코드 블록 차단
+  - id: 4
+    title: 풀이 기록 → 사이트 초안 PR
+    goal: 맞히면 풀이 기록이 사이트 글 초안이 된다
+    done:
+      - 초안이 사이트 PostSchema 통과
+      - draft true PR 생성
+      - 사이트 스키마 PR (Diamond · Ruby, 접두사 번호)
+  - id: 5
+    title: solved.ac 사이드바
+    goal: 티어 · 태그로 문제를 찾는다
+    done:
+      - 검색 · 티어 표시 · 푼 문제 필터
+  - id: 6
+    title: DOJ · JUNGOL · ANA + 배포
+    goal: solved.ac 연동 저지 전부에서 쓴다
+    done:
+      - 저지마다 문제 3개 이상 로드 · 제출 추적
+      - .vsix 설치 확인
+      - 마켓 게시
