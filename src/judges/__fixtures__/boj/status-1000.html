@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<title>채점 현황</title><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta charset="utf-8"><meta name="author" content="데이원컴퍼니"><meta name="keywords" content="ACM-ICPC, ICPC, 프로그래밍, 온라인 저지, 정보올림피아드, 코딩, 알고리즘, 대회, 올림피아드, 자료구조"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta property="og:type" content="website"><meta property="og:image" content="https://storage.googleapis.com/gcs-boj-onlinejudgeimages-production/images/boj-og.png"><meta property="og:site_name" content="Baekjoon Online Judge"><meta name="format-detection" content = "telephone=no"><meta name="msapplication-config" content="none"><meta name="pusher-key" content="598731f7c14381d120f0"><meta name="pusher-cluster" content="ap3"><meta name="site-help" content="https://help.acmicpc.net"><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"><link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"><link rel="manifest" href="/site.webmanifest"><link rel="mask-icon" href="/safari-pinned-tab.svg" color="#0076c0"><meta name="msapplication-TileColor" content="#00aba9"><meta name="theme-color" content="#ffffff"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.2.0/css/bootstrap.min.css"><link rel="stylesheet" href="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/unify/css/style.css?version=2026121601"><link href="https://fonts.googleapis.com/css?family=Noto+Sans+KR:400,700|Open+Sans:400,400i,700,700i|Source+Code+Pro&amp;subset=korean" rel="stylesheet"><link rel="stylesheet" href="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/css/connect.css?version=2026121601"><link rel="stylesheet" href="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/css/result.css?version=2026121601"><link rel="stylesheet" href="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/css/label.css?version=2026121601"><link rel="stylesheet" href="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/unify/css/custom.css?version=2026121601"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.css"><link rel="stylesheet" href="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/unify/css/theme-colors/blue.css?version=2026121601"><link rel="stylesheet" href="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/css/pace.css"><script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({'gtm.blocklist':['customScripts','customPixels','nonGoogleScripts','nonGooglePixels','nonGoogleIframes']});</script>
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-W7KMJHTD');</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/noty/3.1.4/noty.min.css" /><meta name="username" content="">    
+
+</head>
+<body >
+    <div class="wrapper">
+        <div class="header no-print"><div class="topbar"><div class="container"><ul class="loginbar pull-right"><li><a href="/register">회원가입</a></li><li class="topbar-devider"></li><li><a href="/login?next=%2Fstatus%3Fproblem_id%3D1000%26user_id%3Dsolved_class%26language_id%3D-1%26result_id%3D-1">로그인</a></li></ul></div></div><div class="navbar navbar-default mega-menu" role="navigation"><div class="container"><div class="navbar-header"><button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-responsive-collapse"><span class="sr-only">Toggle navigation</span><span class="fa fa-bars"></span></button><a class="navbar-brand" href="/"><img id="logo-header" src="https://storage.googleapis.com/gcs-boj-onlinejudgeimages-production/images/logo@2x.png" alt="Logo" data-retina></a></div><div class="collapse navbar-collapse navbar-responsive-collapse"><ul class="nav navbar-nav"><li class="dropdown mega-menu-fullwidth "><a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown">문제</a><ul class="dropdown-menu"><li><div class="mega-menu-content"><div class="container"><div class="row equal-height"><div class="col-md-3 equal-height-in"><ul class="list-unstyled equal-height-list"><li><h3>문제</h3></li><li><a href="/problemset">전체 문제</a></li><li><a href="/category">문제 출처</a></li><li><a href="/step">단계별로 풀어보기</a></li><li><a href="/problem/tags">알고리즘 분류</a></li><li><a href="/problem/added">추가된 문제</a></li><li><a href="/problem/ranking">문제 순위</a></li></ul></div><div class="col-md-3 equal-height-in"><ul class="list-unstyled equal-height-list"><li><h3>문제</h3></li><li><a href="/problem/only">푼 사람이 한 명인 문제</a></li><li><a href="/problem/nobody">아무도 못 푼 문제</a></li><li><a href="/problem/recent/submit">최근 제출된 문제</a></li><li><a href="/problem/recent/accepted">최근 풀린 문제</a></li><li><a href="/problem/random">랜덤</a></li></ul></div><div class="col-md-3 equal-height-in"><ul class="list-unstyled equal-height-list"><li><h3>출처</h3></li><li><a href="/category/1">ICPC</a></li><li><a href="/category/2">Olympiad</a></li><li><a href="/category/55">한국정보올림피아드</a></li><li><a href="/category/57">한국정보올림피아드시․도지역본선</a></li><li><a href="/category/318">전국 대학생 프로그래밍 대회 동아리 연합</a></li><li><a href="/category/5">대학교 대회</a></li><li><a href="/category/428">카카오 코드 페스티벌</a></li><li><a href="/category/215">Coder's High</a></li></ul></div><div class="col-md-3 equal-height-in"><ul class="list-unstyled equal-height-list"><li><h3>ICPC</h3></li><li><a href="/category/7">Regionals</a></li><li><a href="/category/4">World Finals</a></li><li><a href="/category/211">Korea Regional</a></li><li><a href="/category/34">Africa and the Middle East Regionals</a></li><li><a href="/category/10">Europe Regionals</a></li><li><a href="/category/103">Latin America Regionals</a></li><li><a href="/category/8">North America Regionals</a></li><li><a href="/category/92">South Pacific Regionals</a></li></ul></div></div></div></div></li></ul></li><li><a href="/workbook/top"  >문제집</a></li><li><a href="/contest/official/list"  >대회<span class='badge badge-red rounded-2x'>1</span></a></li><li class = "active"><a href="/status"  >채점 현황</a></li><li><a href="/ranklist"  >랭킹</a></li><li><a href="/board/list/all"  >게시판</a></li><li><a href="/group/list/all"  >그룹</a></li><li class="dropdown "><a href="javascript:void(0);" class="dropdown-toggle" data-toggle="dropdown">더 보기</a><ul class="dropdown-menu"><li><a href="/change"  >재채점 기록</a></li><li><a href="/blog/list"  >블로그</a></li><li><a href="https://help.acmicpc.net/" target="_blank" >도움말 &nbsp;<i class="fa fa-external-link"></i></a></li></ul></li><li><a href="/search"  ><i class="fa fa-search search-btn"></i></a></li></ul></div></div></div></div><form action="/logout" method="post" id="logout_form"><input type='hidden' value='%2Fstatus%3Fproblem_id%3D1000%26user_id%3Dsolved_class%26language_id%3D-1%26result_id%3D-1' name="next"></form>        
+<div class="container content"><div class="row"><div class="col-md-12"></div><div class="col-md-12"></div><div class="col-md-12">	
+<style>
+.ad-banner-slot { container-type: inline-size; }
+.ad-banner { position: relative; --ad-ratio: var(--ad-ratio-lg); --ad-height: calc(100cqw * var(--ad-ratio)); }
+.ad-banner-slot-full .ad-banner { --ad-height: min(calc(var(--ad-full-height) * 1px), calc(100cqw * var(--ad-full-height) / 1170)); height: var(--ad-height); overflow: hidden; }
+.ad-banner-link { display: block; height: 100%; color: inherit; }
+.ad-banner-link:hover, .ad-banner-link:focus { text-decoration: none; }
+.ad-banner-img { display: block; width: 100%; height: auto; }
+.ad-banner-slot-full .ad-banner-img { height: 100%; object-fit: cover; }
+.ad-banner-sides { background: linear-gradient(to right, var(--ad-side-color) calc(50% - 585px), transparent 0, transparent calc(50% + 585px), var(--ad-side-color) 0); }
+.ad-banner-text { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; overflow: hidden; pointer-events: none; text-align: left; }
+.ad-banner-text-inner { width: 100%; max-width: 1170px; margin: 0 auto; padding: 0 30px; padding: 0 clamp(15px, 5cqw, 60px); color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.ad-banner-title { display: block; max-width: 60%; color: var(--ad-title-color, #fff); font-weight: 700; line-height: 1.25; word-break: keep-all; font-size: calc(22px * var(--ad-title-scale, 1)); font-size: calc(clamp(13px, calc(var(--ad-height) * .11), 46px) * var(--ad-title-scale, 1)); }
+.ad-banner-sub { display: block; max-width: 60%; margin-top: .35em; color: var(--ad-sub-color, #fff); line-height: 1.35; word-break: keep-all; font-size: calc(14px * var(--ad-sub-scale, 1)); font-size: calc(clamp(11px, calc(var(--ad-height) * .05), 20px) * var(--ad-sub-scale, 1)); }
+.ad-text-top { align-items: flex-start; }
+.ad-text-bottom { align-items: flex-end; }
+.ad-text-top .ad-banner-text-inner, .ad-text-bottom .ad-banner-text-inner { padding-top: calc(var(--ad-height) * .1); padding-bottom: calc(var(--ad-height) * .1); }
+.ad-text-center .ad-banner-text-inner { text-align: center; }
+.ad-text-center .ad-banner-title, .ad-text-center .ad-banner-sub { margin-right: auto; margin-left: auto; }
+.ad-text-right .ad-banner-text-inner { text-align: right; }
+.ad-text-right .ad-banner-title, .ad-text-right .ad-banner-sub { margin-left: auto; }
+.ad-font-serif { font-family: "AppleMyungjo", "Nanum Myeongjo", "Batang", "Noto Serif KR", serif; }
+.ad-font-mono { font-family: "D2Coding", "Menlo", "Consolas", "Courier New", monospace; }
+.ad-title-dark .ad-banner-title, .ad-sub-dark .ad-banner-sub { text-shadow: none; }
+.ad-carousel { position: relative; overflow: hidden; }
+.ad-carousel-arrows .ad-banner-text-inner { padding-left: 60px; padding-right: 60px; }
+.ad-slide { transition: opacity 1s ease; }
+.ad-slide:not(.is-active) { position: absolute; top: 0; right: 0; bottom: 0; left: 0; opacity: 0; visibility: hidden; transition: opacity 1s ease, visibility 0s linear 1s; }
+.ad-carousel-arrow, .ad-carousel-dots { opacity: 0; transition: opacity .2s ease-in-out; }
+.ad-carousel:hover .ad-carousel-arrow, .ad-carousel:hover .ad-carousel-dots, .ad-carousel:focus-within .ad-carousel-arrow, .ad-carousel:focus-within .ad-carousel-dots { opacity: 1; }
+.ad-carousel-arrow { position: absolute; top: 50%; z-index: 3; width: 30px; height: 110px; margin-top: -55px; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; perspective: 1000px; }
+.ad-carousel-prev { left: 0; }
+.ad-carousel-next { right: 0; }
+.ad-carousel-arrow-face { position: absolute; top: 0; left: 0; display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; background: rgba(0, 0, 0, .25); transform-origin: 100% 100%; transition: transform .2s ease-in-out, background-color .2s; }
+.ad-carousel-prev .ad-carousel-arrow-face { transform-origin: 0 0; }
+.ad-carousel-arrow:hover .ad-carousel-arrow-face, .ad-carousel-arrow:focus-visible .ad-carousel-arrow-face { background: rgba(0, 0, 0, .5); }
+.ad-carousel-peek { position: absolute; top: 0; z-index: 1; width: 180px; visibility: hidden; }
+.ad-carousel-next .ad-carousel-peek { right: 0; }
+.ad-carousel-prev .ad-carousel-peek { left: 0; }
+.ad-carousel-peek-image { display: block; width: 180px; height: 110px; background: #000 center / cover no-repeat; }
+.ad-carousel-peek-title { display: block; overflow: hidden; padding: 0 10px; background: #000; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 1px; line-height: 2.75; text-align: left; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; opacity: 0; transform: rotateX(-90deg); transform-origin: 50% 0; transition: all .3s; }
+.ad-carousel-dots { position: absolute; right: 0; bottom: 20px; left: 0; z-index: 2; display: flex; justify-content: center; gap: 2px; }
+.ad-carousel-dots button { box-sizing: content-box; width: 6px; height: 6px; padding: 0; border: 5px solid rgba(0, 0, 0, 0); border-radius: 10px; background: rgba(0, 0, 0, .5); cursor: pointer; transition: background-color .2s, border-color .2s; }
+.ad-carousel-dots button:hover, .ad-carousel-dots button[aria-current="true"] { border-color: #000; background: #fff; }
+.ad-carousel-bar { position: absolute; right: 0; bottom: 0; left: 0; z-index: 2; height: 5px; pointer-events: none; }
+.ad-carousel-bar span { display: block; width: 100%; height: 100%; background: rgba(255, 255, 255, .5); transform: scaleX(0); transform-origin: left center; }
+.ad-carousel-bar span.is-running { animation: ad-carousel-bar var(--ad-interval, 7000ms) linear forwards; }
+.ad-carousel.is-paused .ad-carousel-bar span { animation-play-state: paused; }
+@keyframes ad-carousel-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.ad-banner-slot-motion .ad-banner-title, .ad-banner-slot-motion .ad-banner-sub { animation: ad-text-in 1.4s cubic-bezier(.34, 1.56, .64, 1) .5s both; }
+.ad-banner-slot-motion .ad-banner-sub { animation-delay: .8s; }
+.ad-banner-slot-motion .ad-banner-sub + .ad-banner-sub { animation-delay: 1s; }
+.ad-banner-slot-motion .ad-slide:not(.is-active) .ad-banner-title, .ad-banner-slot-motion .ad-slide:not(.is-active) .ad-banner-sub { animation: none; }
+@keyframes ad-text-in { from { opacity: 0; transform: translateY(-1em); } to { opacity: 1; transform: none; } }
+@media (hover: none) {
+	.ad-carousel-arrow, .ad-carousel-dots { opacity: 1; }
+}
+@media (min-width: 768px) {
+	.ad-carousel-peekable:hover .ad-carousel-arrow-face { transform: rotateY(-90deg); }
+	.ad-carousel-prev.ad-carousel-peekable:hover .ad-carousel-arrow-face { transform: rotateY(90deg); }
+	.ad-carousel-peekable:hover .ad-carousel-peek { visibility: visible; }
+	.ad-carousel-peekable:hover .ad-carousel-peek-title { opacity: 1; transform: rotateX(0deg); transition-delay: .4s; }
+}
+@media (max-width: 1199px) {
+	.ad-banner { --ad-ratio: var(--ad-ratio-md); }
+}
+@media (max-width: 991px) {
+	.ad-banner { --ad-ratio: var(--ad-ratio-sm); }
+}
+@media (max-width: 767px) {
+	.ad-banner { --ad-ratio: var(--ad-ratio-xs); }
+	.ad-banner-slot-full .ad-banner { --ad-height: calc(100cqw * var(--ad-ratio)); height: auto; }
+	.ad-banner-slot-full .ad-banner-img { height: auto; }
+	.ad-banner-title, .ad-banner-sub { max-width: 75%; }
+	.ad-carousel-arrows .ad-banner-text-inner { padding-left: 32px; padding-right: 32px; }
+	.ad-carousel-arrow { width: 20px; height: 80px; margin-top: -40px; }
+	.ad-carousel-peek { display: none; }
+	.ad-carousel-dots { bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.ad-slide, .ad-slide:not(.is-active), .ad-carousel-arrow-face, .ad-carousel-peek-title { transition: none; }
+	.ad-banner-slot-motion .ad-banner-title, .ad-banner-slot-motion .ad-banner-sub { animation: none; }
+	.ad-carousel-bar { display: none; }
+}
+@media print { .ad-carousel-arrow, .ad-carousel-dots, .ad-carousel-bar { display: none; } }
+</style>
+<script>
+(function () {
+	function setup(root) {
+		var slides = root.querySelectorAll('.ad-slide');
+		if (slides.length < 2 || root.adCarousel) {
+			return;
+		}
+		root.adCarousel = true;
+		var dots = root.querySelectorAll('[data-ad-dot]');
+		var bar = root.querySelector('.ad-carousel-bar span');
+		var interval = parseInt(root.getAttribute('data-interval'), 10) || 7000;
+		var index = 0;
+		var timer = null;
+		var startedAt = 0;
+		var remaining = interval;
+		var hovering = false;
+		var focused = false;
+		var reduceWithoutHover = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce) and (hover: none)').matches;
+		root.style.setProperty('--ad-interval', interval + 'ms');
+
+		function paused() {
+			return reduceWithoutHover || hovering || focused || document.hidden;
+		}
+		function run() {
+			clearTimeout(timer);
+			timer = null;
+			if (paused()) {
+				root.classList.add('is-paused');
+				return;
+			}
+			root.classList.remove('is-paused');
+			startedAt = Date.now();
+			timer = setTimeout(function () { show(index + 1); }, remaining);
+		}
+		function hold() {
+			if (timer) {
+				remaining = Math.max(0, remaining - (Date.now() - startedAt));
+			}
+			run();
+		}
+		function restart() {
+			remaining = interval;
+			if (bar) {
+				bar.classList.remove('is-running');
+				void bar.offsetWidth;
+				bar.classList.add('is-running');
+			}
+			run();
+		}
+		function show(next) {
+			slides[index].classList.remove('is-active');
+			if (dots[index]) {
+				dots[index].removeAttribute('aria-current');
+			}
+			index = (next + slides.length) % slides.length;
+			slides[index].classList.add('is-active');
+			if (dots[index]) {
+				dots[index].setAttribute('aria-current', 'true');
+			}
+			fillPeeks();
+			restart();
+		}
+
+		var prev = root.querySelector('[data-ad-prev]');
+		var nextButton = root.querySelector('[data-ad-next]');
+		// 버튼 미리보기 — 마우스를 처음 올린 뒤부터 이미지를 채운다(그 전에는 받지 않는다)
+		var peeked = false;
+		function fillPeek(button, slide) {
+			var peek = button && button.querySelector('.ad-carousel-peek');
+			if (!peek) {
+				return;
+			}
+			peek.querySelector('.ad-carousel-peek-image').style.backgroundImage = 'url(' + JSON.stringify(slide.getAttribute('data-ad-peek-image') || '') + ')';
+			peek.querySelector('.ad-carousel-peek-title').textContent = slide.getAttribute('data-ad-peek-title') || '';
+		}
+		function fillPeeks() {
+			if (!peeked) {
+				return;
+			}
+			fillPeek(prev, slides[(index - 1 + slides.length) % slides.length]);
+			fillPeek(nextButton, slides[(index + 1) % slides.length]);
+		}
+		[prev, nextButton].forEach(function (button) {
+			if (button) {
+				button.addEventListener('pointerenter', function () {
+					peeked = true;
+					fillPeeks();
+				});
+			}
+		});
+		if (prev) {
+			prev.addEventListener('click', function () { show(index - 1); });
+		}
+		if (nextButton) {
+			nextButton.addEventListener('click', function () { show(index + 1); });
+		}
+		Array.prototype.forEach.call(dots, function (dot) {
+			dot.addEventListener('click', function () { show(parseInt(dot.getAttribute('data-ad-dot'), 10)); });
+		});
+		// 터치는 탭할 때 mouseenter 만 오고 leave 가 오지 않아 멈춘 채 남는다 — 마우스만 본다
+		root.addEventListener('pointerenter', function (event) {
+			if (event.pointerType === 'mouse') {
+				hovering = true;
+				hold();
+			}
+		});
+		root.addEventListener('pointerleave', function (event) {
+			if (event.pointerType === 'mouse') {
+				hovering = false;
+				hold();
+			}
+		});
+		// 마우스로 눌러 생긴 포커스로는 멈추지 않는다 — Chrome · Edge 는 마우스로 누른 버튼 · 링크에도 포커스를 남겨, 밖을 누를 때까지 멈춰 있었다.
+		// 키보드 · 터치로 생긴 포커스는 멈춘다(터치는 hover 가 없다). 마우스로 누른 뒤라도 키를 누르면 그때부터 멈춘다.
+		var mousePressed = false;
+		root.addEventListener('pointerdown', function (event) {
+			mousePressed = event.pointerType === 'mouse';
+			if (mousePressed && focused) {
+				focused = false;
+				hold();
+			}
+		});
+		document.addEventListener('keydown', function () { mousePressed = false; }, true);
+		root.addEventListener('keydown', function () {
+			if (!focused) {
+				focused = true;
+				hold();
+			}
+		});
+		root.addEventListener('focusin', function () { focused = !mousePressed; hold(); });
+		root.addEventListener('focusout', function (event) {
+			if (!root.contains(event.relatedTarget)) {
+				focused = false;
+				hold();
+			}
+		});
+		document.addEventListener('visibilitychange', hold);
+		var touchX = null;
+		root.addEventListener('touchstart', function (event) { touchX = event.touches[0].clientX; }, { passive: true });
+		root.addEventListener('touchend', function (event) {
+			if (touchX === null) {
+				return;
+			}
+			var dx = event.changedTouches[0].clientX - touchX;
+			touchX = null;
+			if (Math.abs(dx) > 40) {
+				show(index + (dx < 0 ? 1 : -1));
+			}
+		});
+		restart();
+	}
+	function setupAll() {
+		Array.prototype.forEach.call(document.querySelectorAll('[data-ad-carousel]'), setup);
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', setupAll);
+	} else {
+		setupAll();
+	}
+})();
+</script>
+
+<div class="ad-banner-slot no-print" data-ad-slot="status_header_new"><div class="ad-banner" data-ad-banner="4" style="--ad-ratio-xs: 0.15625; --ad-ratio-sm: 0.12821; --ad-ratio-md: 0.12363; --ad-ratio-lg: 0.09278;"><a class="ad-banner-link" href="https://kernel.fastcampus.co.kr/kdt_hm_aifullstack?utm_source=community&amp;utm_medium=banner&amp;utm_campaign=kdt_b2g^261214^262757&amp;utm_content=baekjun_score" target="_blank" rel="sponsored noopener"><picture><source media="(max-width: 767px)" srcset="https://upload.acmicpc.net/ad071fca-2d1f-45e2-8969-a2daae21475b/banner.webp" width="640" height="100"><source media="(max-width: 991px)" srcset="https://upload.acmicpc.net/c71699d2-da62-44d5-9a91-cf2f5de8a2ef/banner.webp" width="936" height="120"><source media="(max-width: 1199px)" srcset="https://upload.acmicpc.net/032c5126-4386-4f98-8763-9949f767d6bd/banner.webp" width="1456" height="180"><img class="ad-banner-img" src="https://upload.acmicpc.net/c1a87140-0ece-4b7d-af5b-99bd375e5e46/banner.webp" width="1940" height="180" alt="구로 개발 상단 배너" decoding="async"></picture></a></div>
+</div><div class="margin-bottom-20 no-print"></div></div><div class="col-md-12"><div class="text-center"><form class="form-inline" action="/status" method="get"><input type="text" class="form-control margin-left-3" placeholder="문제" name="problem_id" value='1000'><input type="text" class="form-control margin-left-3" name="user_id" placeholder="아이디" value='solved_class'><select name="language_id" class="form-control margin-left-3"><option value="-1" selected>모든 언어</option><optgroup label="언어 그룹"><option value="1001" >C++</option><option value="1002" >Java</option><option value="1003" >Python</option><option value="1004" >C</option><option value="1005" >Rust</option></optgroup><optgroup label="언어"><option value="84" >C++17</option><option value="3" >Java 8</option><option value="28" >Python 3</option><option value="75" >C11</option><option value="73" >PyPy3</option><option value="0" >C99</option><option value="1" >C++98</option><option value="49" >C++11</option><option value="88" >C++14</option><option value="91" >Java 8 (OpenJDK)</option><option value="93" >Java 11</option><option value="95" >C++20</option><option value="114" >C++23</option><option value="115" >C++26</option><option value="68" >Ruby</option><option value="69" >Kotlin (JVM)</option><option value="74" >Swift</option><option value="58" >Text</option><option value="86" >C#</option><option value="17" >node.js</option><option value="12" >Go</option><option value="90" >Go (gccgo)</option><option value="107" >Java 15</option><option value="29" >D</option><option value="100" >D (LDC)</option><option value="7" >PHP</option><option value="44" >Rust 2015</option><option value="94" >Rust 2018</option><option value="113" >Rust 2021</option><option value="116" >Rust 2024</option><option value="2" >Pascal</option><option value="16" >Lua</option><option value="8" >Perl</option><option value="108" >F#</option><option value="109" >Visual Basic</option><option value="10" >Objective-C</option><option value="64" >Objective-C++</option><option value="59" >C99 (Clang)</option><option value="60" >C++98 (Clang)</option><option value="66" >C++11 (Clang)</option><option value="67" >C++14 (Clang)</option><option value="77" >C11 (Clang)</option><option value="85" >C++17 (Clang)</option><option value="96" >C++20 (Clang)</option><option value="79" >Golfscript</option><option value="101" >C90</option><option value="102" >C2x</option><option value="103" >C90 (Clang)</option><option value="104" >C2x (Clang)</option><option value="106" >TypeScript</option><option value="27" >Assembly (32bit)</option><option value="87" >Assembly (64bit)</option><option value="5" >Bash</option><option value="13" >Fortran</option><option value="14" >Scheme</option><option value="19" >Ada</option><option value="21" >awk</option><option value="22" >OCaml</option><option value="23" >Brainf**k</option><option value="24" >Whitespace</option><option value="26" >Tcl</option><option value="34" >Rhino</option><option value="41" >Pike</option><option value="43" >sed</option><option value="47" >INTERCAL</option><option value="48" >bc</option><option value="70" >Algol 68</option><option value="71" >Befunge</option><option value="78" >FreeBASIC</option><option value="81" >Haxe</option><option value="82" >LOLCODE</option><option value="83" >아희</option><option value="105" >SystemVerilog</option></optgroup></select><select name="result_id" class="form-control margin-left-3"><option value="-1" selected>모든 결과</option><option value="4" >맞았습니다!!</option><option value="5" >출력 형식이 잘못되었습니다</option><option value="6" >틀렸습니다</option><option value="7" >시간 초과</option><option value="8" >메모리 초과</option><option value="9" >출력 초과</option><option value="10" >런타임 에러</option><option value="11" >컴파일 에러</option></select><button type="submit" class="btn btn-primary btn-sm margin-left-3 form-control">검색</button></form></div></div><div class="margin-bottom-30"></div><div class="col-md-12"><div class="table-responsive"><table class="table table-striped table-bordered" id="status-table"><thead><tr><th style="width:7%;">제출 번호</th><th style="width:12%;">아이디</th><th style="width:9%;">문제</th><th style="width:18%;">결과</th><th style="width:9%;">메모리</th><th style="width:9%;">시간</th><th style="width:6%;">채점 서버</th><th style="width:12%;">언어</th><th style="width:9%;">코드 길이</th><th style="width:9%;">제출한 시간</th></tr></thead><tbody><tr id="solution-104101534" data-can-view=""><td>104101534</td><td><a href="/user/solved_class">solved_class</a></td><td><a href="/problem/1000" rel="tooltip" data-placement="right" title="A+B" class="problem_title tooltip-click ">1000</a></td><td class="result"><span class="result-text result-ac " data-color="ac">맞았습니다!!</span></td><td class="memory">14248<span class='kb-text'></span></td><td class="time">108<span class='ms-text'></span></td><td class="judge-platform"><span title="AWS — 세대가 달라 실행 시간은 직접 비교되지 않습니다">1</span></td><td>Java 11</td><td>505<span class='b-text'></span></td><td><a href="javascript:void(0);" rel="tooltip" data-placement="top" title="2026-03-19 23:26:14" data-timestamp="1773930374" class="real-time-update show-date " data-method="from-now">8달 전</a></td></tr><tr id="solution-104101433" data-can-view=""><td>104101433</td><td><a href="/user/solved_class">solved_class</a></td><td><a href="/problem/1000" rel="tooltip" data-placement="right" title="A+B" class="problem_title tooltip-click ">1000</a></td><td class="result"><span class="result-text result-ac " data-color="ac">맞았습니다!!</span></td><td class="memory">108384<span class='kb-text'></span></td><td class="time">92<span class='ms-text'></span></td><td class="judge-platform"><span title="AWS — 세대가 달라 실행 시간은 직접 비교되지 않습니다">1</span></td><td>PyPy3</td><td>142<span class='b-text'></span></td><td><a href="javascript:void(0);" rel="tooltip" data-placement="top" title="2026-03-19 23:23:40" data-timestamp="1773930220" class="real-time-update show-date " data-method="from-now">8달 전</a></td></tr><tr id="solution-104100187" data-can-view=""><td>104100187</td><td><a href="/user/solved_class">solved_class</a></td><td><a href="/problem/1000" rel="tooltip" data-placement="right" title="A+B" class="problem_title tooltip-click ">1000</a></td><td class="result"><span class="result-text result-ac " data-color="ac">맞았습니다!!</span></td><td class="memory">2020<span class='kb-text'></span></td><td class="time">0<span class='ms-text'></span></td><td class="judge-platform"><span title="AWS — 세대가 달라 실행 시간은 직접 비교되지 않습니다">1</span></td><td>C++17</td><td>229<span class='b-text'></span></td><td><a href="javascript:void(0);" rel="tooltip" data-placement="top" title="2026-03-19 22:56:14" data-timestamp="1773928574" class="real-time-update show-date " data-method="from-now">8달 전</a></td></tr></tbody></table></div></div><div class="col-md-12"><div class="text-center"><a href="/status?problem_id=1000&amp;user_id=solved_class">첫 페이지</a>&nbsp;&nbsp;</div></div><div class="margin-bottom-20"></div>				</div></div>
+
+        <div class="footer-v3 no-print"><div class="footer"><div class="container"><div class="row"><div class="col-sm-4 md-margin-bottom-40"><div class="thumb-headline"><h2>BOJ 소개</h2></div><ul class="list-unstyled simple-list margin-bottom-10"><li><a href="/about">소개</a></li><li><a href="/news">업데이트</a></li></ul></div><div class="col-sm-4 md-margin-bottom-40"><div class="thumb-headline"><h2>대회 출처</h2></div><ul class="list-unstyled simple-list margin-bottom-10"><li><a href="/category/1">ICPC</a></li><li><a href="/category/2">Olympiad</a></li><li><a href="/category/5">대학교 대회 (University)</a></li><li><a href="/category/97">고등학교 대회 (School)</a></li><li><a href="/category/45">대회·컵 (Contest)</a></li><li><a href="/category/220">캠프 (Camp)</a></li></ul></div><div class="col-sm-4 md-margin-bottom-40"><div class="thumb-headline"><h2><a href="https://help.acmicpc.net">도움말</a></h2></div><ul class="list-unstyled simple-list margin-bottom-10"><li><a href="https://help.acmicpc.net">도움말 홈</a></li><li><a href="https://help.acmicpc.net/judge/info">채점 환경·재채점</a></li><li><a href="https://help.acmicpc.net/judge/rte">런타임 에러</a></li><li><a href="https://help.acmicpc.net/problem/style">문제 스타일</a></li><li><a href="https://help.acmicpc.net/language/info">언어·컴파일 옵션</a></li><li><a href="https://help.acmicpc.net/stats">문제집·통계</a></li><li><a href="https://help.acmicpc.net/rule">이용 규칙</a></li><li><a href="https://help.acmicpc.net/faq">자주묻는 질문</a></li></ul></div></div></div></div><div class="copyright"><div class="container"><div class="footer-info-wrap"><ul class="list-inline footer-info"><li>상호 : <strong>(주)데이원컴퍼니</strong></li><li>공동대표이사 : <strong>신해동, 김동혁</strong></li><li>개인정보책임관리자 : <strong>김동혁</strong></li><li>사업자번호 : <strong>810-86-00658</strong></li><li>통신판매업 신고번호 : <strong>제2017-서울강남-01977호</strong></li><li>원격평생교육원 : <a href="https://storage.googleapis.com/static.fastcampus.co.kr/prod/uploads/202110/151443-146/%5B%E1%84%91%E1%85%A7%E1%86%BC%E1%84%89%E1%85%A2%E1%86%BC%E1%84%80%E1%85%AD%E1%84%8B%E1%85%B2%E1%86%A8%E1%84%89%E1%85%B5%E1%84%89%E1%85%A5%E1%86%AF%E1%84%89%E1%85%B5%E1%86%AB%E1%84%80%E1%85%A9%E1%84%8C%E1%85%B3%E1%86%BC%5D-%E1%84%83%E1%85%A6%E1%84%8B%E1%85%B5%E1%84%8B%E1%85%AF%E1%86%AB%E1%84%8F%E1%85%A5%E1%86%B7%E1%84%91%E1%85%A5%E1%84%82%E1%85%B5-%E1%84%8B%E1%85%AF%E1%86%AB%E1%84%80%E1%85%A7%E1%86%A8%E1%84%91%E1%85%A7%E1%86%BC%E1%84%89%E1%85%A2%E1%86%BC%E1%84%80%E1%85%AD%E1%84%8B%E1%85%B2%E1%86%A8%E1%84%8B%E1%85%AF%E1%86%AB.pdf" class="footer-info-emphasis" target="_blank" rel="noopener noreferrer">제 572호</a></li></ul><ul class="list-inline footer-info footer-info-links"><li><a href="/terms">서비스 약관</a></li><li><a href="/privacy" class="footer-info-privacy">개인정보처리방침</a></li><li><a href="/board/list/notice">공지사항</a></li></ul><ul class="list-inline footer-info"><li>이메일 <a href="mailto:help-tech@day1company.co.kr" class="footer-info-value">help-tech@day1company.co.kr</a></li><li>운영시간 <strong>주중 10시~18시 (점심시간 12~13시 / 주말 및 공휴일 제외)</strong></li></ul></div><div class="footer-info-bottom"><div class="row"><div class="col-sm-9"><p id="no-acm-icpc"></p></div><div class="col-sm-3"><p class="pull-right"><a href="/lang?lang=0&next=%2Fstatus%3Fproblem_id%3D1000%26user_id%3Dsolved_class%26language_id%3D-1%26result_id%3D-1">한국어</a>&nbsp;|&nbsp;<a href="/lang?lang=1&next=%2Fstatus%3Fproblem_id%3D1000%26user_id%3Dsolved_class%26language_id%3D-1%26result_id%3D-1">English (Beta)</a></p></div></div><p>&copy; 2026 주식회사 데이원컴퍼니. All Rights Reserved.</p></div></div></div></div>    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-migrate/3.0.1/jquery-migrate.min.js"></script><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.2.0/js/bootstrap.min.js"></script><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/locale/ko.js"></script>
+<script type="text/javascript" src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/unify/js/app.min.js?version=2026121601"></script><script type="text/javascript">jQuery(document).ready(function() {App.init(0);});jQuery(function() {jQuery('.modal[data-open="1"]').modal('show');});</script><!--[if lt IE 9]><script src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/unify/plugins/respond.js"></script><script src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/unify/plugins/html5shiv.js"></script><script src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/unify/js/plugins/placeholder-IE-fixes.js"></script><![endif]--><script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pace/1.0.2/pace.min.js"></script><script src="https://js.pusher.com/4.2/pusher.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/noty/3.1.4/noty.min.js"></script>    <script src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/js/mathjax.js"></script><script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>    
+<script src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/js/tooltip.js"></script>
+<script type="text/javascript">
+var result_colors = App.result_colors();
+var user_language = 0;
+var result_names = App.result_names(user_language);
+var point_text = '점';
+var pusher = App.pusher(user_language,1);
+var solution_ids = [[104101534, 4],[104101433, 4],[104100187, 4],];
+</script>
+<script src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/js/status.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/keymaster/1.6.1/keymaster.min.js"></script><script type="text/javascript" src="https://storage.googleapis.com/gcs-boj-onlinejudgeassets-production/js/keyboard-navigation.js"></script>
+</body>
+</html>
