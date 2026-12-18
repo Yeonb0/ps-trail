@@ -1,0 +1,11 @@
+src/**
+scripts/**
+docs/**
+.devlog/**
+node_modules/**
+**/__tests__/**
+**/__fixtures__/**
+tsconfig.json
+vitest.config.ts
+pnpm-lock.yaml
+**/*.map
