@@ -5,6 +5,7 @@ import { judgeSample, sampleTimeLimit, withTrailingNewline, type SampleVerdict }
 import type { Problem } from '../judges/types'
 import type { LanguageDef } from '../languages/registry'
 import { prepare, run } from '../languages/runner'
+import type { TrailView } from '../trail/view'
 import { renderPanelHtml } from './render'
 
 export interface PanelTarget {
@@ -19,12 +20,25 @@ export interface PanelHooks {
   timeMultiplier: () => number
   switchLanguage: (target: PanelTarget, langId: string) => Promise<void>
   setRunning: (running: boolean) => void
+  // 제출 · 힌트 · 메모 (session.ts)
+  trailView: (target: PanelTarget) => Promise<TrailView>
+  tierLabel: (target: PanelTarget) => string | undefined
+  submit: (panel: ProblemPanel) => Promise<void>
+  hint: (panel: ProblemPanel) => Promise<void>
+  memo: (panel: ProblemPanel, text: string) => Promise<void>
+  runCustom: (panel: ProblemPanel, input: string, expected?: string) => Promise<void>
+  makeDraft: (panel: ProblemPanel) => Promise<void>
 }
 
 type Incoming =
   | { type: 'run', index: number }
   | { type: 'runAll' }
   | { type: 'switchLang', lang: string }
+  | { type: 'submit' }
+  | { type: 'hint' }
+  | { type: 'memo', text: string }
+  | { type: 'runCustom', input: string, expected?: string }
+  | { type: 'makeDraft' }
 
 // 웹뷰 하나를 재사용하고, 문제를 바꾸면 내용만 교체한다
 export class ProblemPanel implements vscode.Disposable {
@@ -65,7 +79,7 @@ export class ProblemPanel implements vscode.Disposable {
     private readonly hooks: PanelHooks,
   ) {
     this.target = target
-    this.render()
+    void this.render()
     this.Disposables.push(
       panel.onDidDispose(() => this.dispose()),
       panel.webview.onDidReceiveMessage((message: Incoming) => this.onMessage(message)),
@@ -78,7 +92,25 @@ export class ProblemPanel implements vscode.Disposable {
 
   setTarget(target: PanelTarget): void {
     this.target = target
-    this.render()
+    void this.render()
+  }
+
+  // 화면을 다시 그리지 않고 제출 · 힌트 부분만 갱신 (메모 입력이 끊기지 않게)
+  async refreshTrail(tracking?: string): Promise<void> {
+    const state = await this.hooks.trailView(this.target)
+    this.post({ type: 'trail', state: { ...state, tracking } })
+  }
+
+  memoSaved(): void {
+    this.post({ type: 'memoSaved' })
+  }
+
+  customResult(text: string): void {
+    this.post({ type: 'customResult', text })
+  }
+
+  get busyRunning(): boolean {
+    return this.busy
   }
 
   // 뒤에서 새로 받은 문제가 지금 보고 있는 문제일 때만 바꾼다
@@ -87,7 +119,8 @@ export class ProblemPanel implements vscode.Disposable {
     this.setTarget({ ...this.target, problem })
   }
 
-  private render(): void {
+  private async render(): Promise<void> {
+    const trail = await this.hooks.trailView(this.target).catch(() => undefined)
     const webview = this.panel.webview
     const media = (name: string) => webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, 'media', name)).toString()
     this.panel.title = `${this.target.problem.id} ${this.target.problem.title}`
@@ -100,12 +133,22 @@ export class ProblemPanel implements vscode.Disposable {
       nonce: randomBytes(16).toString('base64'),
       scriptUri: media('panel.js'),
       styleUri: media('panel.css'),
+      trail,
+      tierLabel: this.hooks.tierLabel(this.target),
     })
   }
 
   private async onMessage(message: Incoming): Promise<void> {
-    if (message.type === 'switchLang') {
-      await this.hooks.switchLanguage(this.target, message.lang)
+    try {
+      if (message.type === 'switchLang') return await this.hooks.switchLanguage(this.target, message.lang)
+      if (message.type === 'submit') return await this.hooks.submit(this)
+      if (message.type === 'hint') return await this.hooks.hint(this)
+      if (message.type === 'memo') return await this.hooks.memo(this, message.text)
+      if (message.type === 'runCustom') return await this.hooks.runCustom(this, message.input, message.expected)
+      if (message.type === 'makeDraft') return await this.hooks.makeDraft(this)
+    } catch (err) {
+      void vscode.window.showErrorMessage(`PS Trail : ${err instanceof Error ? err.message : String(err)}`)
+      await this.refreshTrail()
       return
     }
     const Indices = message.type === 'runAll'

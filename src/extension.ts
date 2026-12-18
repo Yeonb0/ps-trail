@@ -7,17 +7,44 @@ import { loadProblem } from './workspace/cache'
 import { ensureProblemFile, findExistingProblemFile } from './workspace/files'
 import { DoctorPanel } from './ui/doctorPanel'
 import { ProblemPanel, type PanelHooks, type PanelTarget } from './ui/problemPanel'
+import { createSession, type Session } from './ui/session'
 import { SidebarProvider } from './ui/sidebar'
 
 let context: vscode.ExtensionContext
 let statusBar: vscode.StatusBarItem
 let sidebar: SidebarProvider
+let session: Session
 
 export function activate(ctx: vscode.ExtensionContext): void {
   context = ctx
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100)
   statusBar.text = '$(sync~spin) 예제 실행 중'
   sidebar = new SidebarProvider(workspaceRoot)
+  session = createSession({
+    context: ctx,
+    languages,
+    timeMultiplier: () => config().get<number>('timeMultiplier', 2),
+    root: workspaceRoot,
+    openProblem: (ref) => openProblemCommand(ref),
+  })
+  const guard = (fn: (...args: never[]) => Promise<unknown>) => async (...args: never[]) => {
+    try {
+      await fn(...args)
+    } catch (err) {
+      void vscode.window.showErrorMessage(`PS Trail : ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }
+  ctx.subscriptions.push(
+    vscode.commands.registerCommand('psTrail.publishDraft', guard((uri?: vscode.Uri) => session.publishDraft(uri))),
+    vscode.commands.registerCommand('psTrail.searchSolved', guard(() => session.searchSolved())),
+    vscode.commands.registerCommand('psTrail.setAnthropicKey', guard(async () => {
+      const key = await vscode.window.showInputBox({ title: 'Anthropic API 키', prompt: 'SecretStorage에만 저장합니다', password: true, ignoreFocusOut: true })
+      if (key?.trim()) {
+        await ctx.secrets.store('psTrail.anthropicKey', key.trim())
+        void vscode.window.showInformationMessage('PS Trail : Anthropic API 키를 저장했습니다')
+      }
+    })),
+  )
   ctx.subscriptions.push(
     statusBar,
     vscode.window.registerTreeDataProvider('psTrail.home', sidebar),
@@ -61,6 +88,13 @@ const hooks: PanelHooks = {
   timeMultiplier: () => config().get<number>('timeMultiplier', 2),
   switchLanguage,
   setRunning: (running) => (running ? statusBar.show() : statusBar.hide()),
+  trailView: (target) => session.trailView(target),
+  tierLabel: (target) => session.tierLabel(target),
+  submit: (panel) => session.submit(panel),
+  hint: (panel) => session.hint(panel),
+  memo: (panel, text) => session.memo(panel, text),
+  runCustom: (panel, input, expected) => session.runCustom(panel, input, expected),
+  makeDraft: (panel) => session.makeDraft(panel),
 }
 
 function workspaceRoot(): string | undefined {

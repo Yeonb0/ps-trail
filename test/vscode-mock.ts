@@ -73,3 +73,10 @@ export const Uri = {
   joinPath: (base: { fsPath: string }, ...parts: string[]) => ({ fsPath: [base.fsPath, ...parts].join('/') }),
   file: (fsPath: string) => ({ fsPath }),
 }
+
+export class ThemeColor {
+  constructor(public id: string) {}
+}
+
+export enum OverviewRulerLane { Left = 1, Center = 2, Right = 4, Full = 7 }
+;(window as Record<string, unknown>).createTextEditorDecorationType = () => ({ dispose() {} })

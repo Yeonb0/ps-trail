@@ -35,6 +35,22 @@
         "title": "새로 고침",
         "category": "PS Trail",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "psTrail.searchSolved",
+        "title": "solved.ac 검색",
+        "category": "PS Trail",
+        "icon": "$(search)"
+      },
+      {
+        "command": "psTrail.publishDraft",
+        "title": "사이트 PR 올리기",
+        "category": "PS Trail"
+      },
+      {
+        "command": "psTrail.setAnthropicKey",
+        "title": "Anthropic API 키 설정",
+        "category": "PS Trail"
       }
     ],
     "configuration": {
@@ -113,6 +129,29 @@
           "type": "string",
           "default": "",
           "description": "사용자 템플릿 폴더. <template>.<ext> 파일 (예 : cpp.cpp) 이 있으면 기본 템플릿 대신 씁니다"
+        },
+        "psTrail.bojHandle": {
+          "type": "string",
+          "default": "",
+          "description": "제출 결과를 확인할 BOJ 아이디"
+        },
+        "psTrail.hintProvider": {
+          "type": "string",
+          "enum": [
+            "vscode-lm",
+            "anthropic"
+          ],
+          "default": "vscode-lm",
+          "enumDescriptions": [
+            "VS Code 언어 모델 (Copilot 구독, 키 필요 없음)",
+            "Anthropic API (PS Trail : Anthropic API 키 설정)"
+          ],
+          "description": "힌트를 만드는 AI"
+        },
+        "psTrail.anthropicModel": {
+          "type": "string",
+          "default": "claude-sonnet-5-5",
+          "description": "hintProvider가 anthropic일 때 쓸 모델"
         }
       }
     },

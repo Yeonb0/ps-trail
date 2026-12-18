@@ -8,7 +8,7 @@ type Node =
   | { kind: 'recent', problem: RecentProblem }
   | { kind: 'empty', label: string }
 
-// 액티비티 바 사이드바 : 문제 열기 · 환경 진단 · 최근 문제 (Phase 5에서 solved.ac 검색 추가)
+// 액티비티 바 사이드바 : 문제 열기 · solved.ac 검색 · 환경 진단 · 최근 문제
 export class SidebarProvider implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<void>()
   readonly onDidChangeTreeData = this.changed.event
@@ -48,6 +48,7 @@ export class SidebarProvider implements vscode.TreeDataProvider<Node> {
     if (!node) {
       return [
         { kind: 'action', label: '문제 열기', icon: 'go-to-file', command: 'psTrail.openProblem' },
+        { kind: 'action', label: 'solved.ac 검색', icon: 'search', command: 'psTrail.searchSolved' },
         { kind: 'action', label: '환경 진단', icon: 'pulse', command: 'psTrail.doctor' },
         { kind: 'group', label: '최근 문제' },
       ]

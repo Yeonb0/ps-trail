@@ -1,4 +1,5 @@
 import type { Problem } from '../judges/types'
+import type { TrailView } from '../trail/view'
 
 export function escapeHtml(text: string): string {
   return text
@@ -23,6 +24,14 @@ export interface PanelView {
   nonce: string
   scriptUri: string
   styleUri: string
+  trail?: TrailView
+  // solved.ac 티어 표시 (예 : Silver II)
+  tierLabel?: string
+}
+
+// <script type="application/json"> 안에 넣어도 닫는 태그로 끊기지 않게
+export function jsonForHtml(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c')
 }
 
 // 웹뷰 HTML. 본문 섹션은 파서가 준 HTML을 그대로 넣고, 스크립트는 CSP로 막는다
@@ -77,6 +86,7 @@ export function renderPanelHtml(view: PanelView): string {
     <span>${formatTime(problem.timeLimitMs)}</span>
     <span>${problem.memoryLimitMb} MB</span>
     ${problem.isSpecialJudge ? '<span class="spj">스페셜 저지</span>' : ''}
+    ${view.tierLabel ? `<span class="tier">${escapeHtml(view.tierLabel)}</span>` : ''}
   </div>
   <div class="toolbar">
     <span class="muted">${escapeHtml(view.fileName)}</span>
@@ -87,8 +97,21 @@ export function renderPanelHtml(view: PanelView): string {
 </header>
 <main>
   <section class="samples">${Samples}</section>
+  <section class="trail">
+    <h2>제출 · 힌트</h2>
+    <div class="toolbar">
+      <button id="submit">제출하기</button>
+      <span id="verdict" class="muted"></span>
+    </div>
+    <div id="hints"></div>
+    <h2>메모</h2>
+    <textarea id="memo" rows="6" placeholder="풀이 생각을 적어 두세요. 마크다운 그대로 사이트 글의 풀이 과정이 됩니다."></textarea>
+    <div class="toolbar"><span id="memo-state" class="muted"></span></div>
+    <div id="draft" hidden><button id="make-draft">사이트 글 초안 만들기</button></div>
+  </section>
   ${Sections}
 </main>
+<script type="application/json" id="initial-state">${jsonForHtml(view.trail ?? null)}</script>
 <script nonce="${view.nonce}" src="${view.scriptUri}"></script>
 </body>
 </html>`

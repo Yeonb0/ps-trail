@@ -45,8 +45,8 @@ describe('activate', () => {
       getTreeItem: (node: unknown) => { label: string, command?: { command: string, arguments?: unknown[] } }
     }
     const Top = await provider.getChildren()
-    expect(Top.map((node) => provider.getTreeItem(node).label)).toEqual(['문제 열기', '환경 진단', '최근 문제'])
-    const Recent = await provider.getChildren(Top[2])
+    expect(Top.map((node) => provider.getTreeItem(node).label)).toEqual(['문제 열기', 'solved.ac 검색', '환경 진단', '최근 문제'])
+    const Recent = await provider.getChildren(Top[3])
     const item = provider.getTreeItem(Recent[0])
     expect(item.label).toBe('B1000  A+B')
     expect(item.command).toEqual({ command: 'psTrail.openProblem', title: '문제 열기', arguments: ['B1000'] })
