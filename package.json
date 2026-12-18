@@ -39,7 +39,7 @@
       },
       {
         "command": "psTrail.searchSolved",
-        "title": "solved.ac 검색",
+        "title": "문제 검색 (번호 · solved.ac)",
         "category": "PS Trail",
         "icon": "$(search)"
       },

@@ -81,3 +81,7 @@ export class ThemeColor {
 export enum OverviewRulerLane { Left = 1, Center = 2, Right = 4, Full = 7 }
 ;(window as Record<string, unknown>).createTextEditorDecorationType = () => ({ dispose() {} })
 ;(workspace as Record<string, unknown>).onDidSaveTextDocument = () => ({ dispose() {} })
+export class WorkspaceEdit {}
+export class Range {}
+export const EndOfLine = { LF: 1, CRLF: 2 }
+;(window as Record<string, unknown>).setStatusBarMessage = () => ({ dispose() {} })

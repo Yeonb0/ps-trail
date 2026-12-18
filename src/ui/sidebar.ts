@@ -48,7 +48,7 @@ export class SidebarProvider implements vscode.TreeDataProvider<Node> {
     if (!node) {
       return [
         { kind: 'action', label: '문제 열기', icon: 'go-to-file', command: 'psTrail.openProblem' },
-        { kind: 'action', label: 'solved.ac 검색', icon: 'search', command: 'psTrail.searchSolved' },
+        { kind: 'action', label: '문제 검색 (번호 · solved.ac)', icon: 'search', command: 'psTrail.searchSolved' },
         { kind: 'action', label: '환경 진단', icon: 'pulse', command: 'psTrail.doctor' },
         { kind: 'group', label: '최근 문제' },
       ]

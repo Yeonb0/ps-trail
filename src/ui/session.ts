@@ -97,6 +97,11 @@ async function syncLog(target: PanelTarget): Promise<void> {
   await updateDoc(target.doc, (text) => replaceLog(text, log)).catch(() => {})
 }
 
+// "1000", "B1000", "boj 1000", "#1000" → "1000"
+export function directProblemId(query: string): string | undefined {
+  return /^\s*(?:boj\s*|b|#)?([1-9]\d*)\s*$/i.exec(query)?.[1]
+}
+
 export function createSession(deps: SessionDeps) {
   const Trackers = new Map<string, AbortController>()
   const decoration = vscode.window.createTextEditorDecorationType({
@@ -350,11 +355,14 @@ export function createSession(deps: SessionDeps) {
       const handleId = config().get<string>('bojHandle', '')
       const query = await vscode.window.showInputBox({
         title: 'PS Trail : solved.ac 검색',
-        prompt: 'solved.ac 검색 문법 그대로 (예 : tier:g5..g1 #dp). 푼 문제를 빼려면 끝에 -@아이디',
+        prompt: 'BOJ 번호 (예 : 1000) 를 넣으면 바로 열고, 그 밖에는 solved.ac 검색 문법 그대로 (예 : tier:g5..g1 #dp, -@아이디)',
         value: handleId ? `tier:s5..g1 -@${handleId}` : 'tier:s5..g1',
         ignoreFocusOut: true,
       })
       if (!query?.trim()) return
+      // 번호만 넣었으면 검색하지 않고 바로 연다
+      const direct = directProblemId(query)
+      if (direct) return deps.openProblem(direct)
       try {
         const result = await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: 'solved.ac 검색 중' }, () => searchSolvedProblems(query))
         const picked = await vscode.window.showQuickPick(result.Items.map((p) => ({
