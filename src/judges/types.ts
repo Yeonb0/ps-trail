@@ -3,6 +3,8 @@ import type { JudgeId } from '../core/problemRef'
 export interface Sample {
   input: string
   output: string
+  // 예제 설명 HTML (BOJ sample_explain_N)
+  explainHtml?: string
 }
 
 export interface ProblemSection {

@@ -57,6 +57,7 @@ export function renderPanelHtml(view: PanelView): string {
           <div><div class="label">입력</div><pre>${escapeHtml(sample.input)}</pre></div>
           <div><div class="label">예상 출력</div><pre>${escapeHtml(sample.output)}</pre></div>
         </div>
+        ${sample.explainHtml ? `<div class="problem-text explain">${sample.explainHtml}</div>` : ''}
         <div class="detail" id="detail-${i}" hidden></div>
       </div>`).join('')
 

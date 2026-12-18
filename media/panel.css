@@ -138,3 +138,8 @@ pre.error {
   border: 1px solid var(--vscode-panel-border);
   padding: 2px 6px;
 }
+
+.explain {
+  font-size: 0.9em;
+  color: var(--vscode-descriptionForeground);
+}

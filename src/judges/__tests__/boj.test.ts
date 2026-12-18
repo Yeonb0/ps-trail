@@ -86,13 +86,20 @@ describe.runIf(existsSync(fixturePath('1000.html')))('실제 BOJ 1000', () => {
     expect(problem.Samples).toEqual([{ input: '1 2', output: '3' }])
     expect(problem.isSpecialJudge).toBe(false)
   })
+
+  it('본문 HTML의 한글은 엔티티로 바꾸지 않음', () => {
+    const html = parseBojHtml(fixture('1000.html')).Sections[0].html
+    expect(html).toMatch(/[가-힣]/)
+    expect(html).not.toMatch(/&#x[0-9a-f]+;/i)
+  })
 })
 
 describe.runIf(existsSync(fixturePath('1260.html')))('실제 BOJ 1260', () => {
   it('예제 여러 개', () => {
     const problem = parseBojHtml(fixture('1260.html'))
     expect(problem.title).toBe('DFS와 BFS')
-    expect(problem.Samples.length).toBeGreaterThanOrEqual(3)
+    expect(problem.Samples.length).toBe(3)
+    expect(problem.Samples[0]).toEqual({ input: '4 5 1\n1 2\n1 3\n1 4\n2 4\n3 4', output: '1 2 4 3\n1 2 3 4' })
     expect(problem.Samples.every((s) => s.input.length > 0 && s.output.length > 0)).toBe(true)
   })
 })
@@ -100,6 +107,13 @@ describe.runIf(existsSync(fixturePath('1260.html')))('실제 BOJ 1260', () => {
 describe.runIf(existsSync(fixturePath('1008.html')))('실제 BOJ 1008', () => {
   it('스페셜 저지', () => {
     expect(parseBojHtml(fixture('1008.html')).isSpecialJudge).toBe(true)
+  })
+
+  it('예제 설명은 본문이 아니라 해당 예제에 붙음', () => {
+    const problem = parseBojHtml(fixture('1008.html'))
+    expect(problem.Sections.every((s) => s.title !== '')).toBe(true)
+    expect(problem.Samples[0].explainHtml).toMatch(/오차/)
+    expect(problem.Samples[1].explainHtml).toBeUndefined()
   })
 })
 

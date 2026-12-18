@@ -28,7 +28,9 @@ export function normalizeSample(text: string): string {
 export type ParsedBojProblem = Omit<Problem, 'judge' | 'id' | 'url' | 'fetchedAt'>
 
 export function parseBojHtml(html: string): ParsedBojProblem {
-  const $ = cheerio.load(html)
+  // utf8 : 한글을 &#x...; 로 바꾸지 않고 &lt; &amp; 같은 특수 문자만 이스케이프
+  // 런타임에서는 dom-serializer 옵션으로 넘어가지만 CheerioOptions 타입에는 빠져 있음
+  const $ = cheerio.load(html, { encodeEntities: 'utf8' } as cheerio.CheerioOptions)
   const Missing: string[] = []
 
   const title = $('#problem_title').first().text().trim()
@@ -41,9 +43,17 @@ export function parseBojHtml(html: string): ParsedBojProblem {
   if (memoryLimitMb === null) Missing.push('메모리 제한 (#problem-info td:1)')
 
   const Sections: ProblemSection[] = []
+  const Explains = new Map<number, string>()
   $('.problem-section').each((_, el) => {
     const section = $(el)
     const text = section.find('.problem-text').first()
+    const explain = /^sample_explain_(\d+)$/.exec(section.attr('id') ?? '')
+    if (explain) {
+      absolutizeImages($, text)
+      const body = (text.html() ?? '').trim()
+      if (body) Explains.set(Number(explain[1]), body)
+      return
+    }
     if (text.length === 0) return
     absolutizeImages($, text)
     const body = (text.html() ?? '').trim()
@@ -65,7 +75,11 @@ export function parseBojHtml(html: string): ParsedBojProblem {
   const Samples: Sample[] = [...Inputs.keys()]
     .filter((n) => Outputs.has(n))
     .sort((a, b) => a - b)
-    .map((n) => ({ input: Inputs.get(n)!, output: Outputs.get(n)! }))
+    .map((n) => {
+      const sample: Sample = { input: Inputs.get(n)!, output: Outputs.get(n)! }
+      if (Explains.has(n)) sample.explainHtml = Explains.get(n)
+      return sample
+    })
 
   const isSpecialJudge = $('.problem-label-spj').length > 0
     || $('.problem-label').toArray().some((el) => $(el).text().includes('스페셜 저지'))
