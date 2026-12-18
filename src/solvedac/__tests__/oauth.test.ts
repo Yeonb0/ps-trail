@@ -42,6 +42,12 @@ describe('토큰', () => {
     await expect(exchangeCode(config, 'c', 'v', fetchImpl)).rejects.toThrow(/401 invalid_client \(bad secret\)/)
   })
 
+  it('봇 확인 페이지면 그렇다고 알려 줌', async () => {
+    const page = "<!DOCTYPE html><title>Just a moment...</title><script>window._cf_chl_opt={cRay: 'a6bb1234',}</script>"
+    const fetchImpl = (async () => new Response(page, { status: 403 })) as unknown as typeof fetch
+    await expect(exchangeCode(config, 'c', 'v', fetchImpl)).rejects.toThrow(/Cloudflare 봇 확인.*a6bb1234/)
+  })
+
   it('갱신 : 새 갱신 토큰이 없으면 예전 것을 유지', async () => {
     const fetchImpl = (async () => new Response(JSON.stringify({ access_token: 'a2', expires_in: 60 }))) as unknown as typeof fetch
     const next = await refreshToken(config, { accessToken: 'a', refreshToken: 'r', tokenType: 'Bearer' }, fetchImpl, 0)

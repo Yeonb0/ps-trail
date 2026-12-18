@@ -4,6 +4,9 @@ import { createServer, type Server } from 'node:http'
 // solved.ac 공식 API는 OAuth 2.0 (인가 코드). 확장은 PKCE를 쓰고, Client Secret이 있으면 같이 보낸다
 // 주소 · scope · 리디렉션은 문서를 확인하지 못해 설정으로 바꿀 수 있게 둔다
 
+// 공식 API를 쓰는 앱임을 밝히는 User-Agent (브라우저인 척하지 않는다)
+export const AppUserAgent = 'PS-Trail/0.1.0 (VS Code extension; +https://github.com/Yeonb0/ps-trail)'
+
 export const DefaultOAuth = {
   authorizeUrl: 'https://solved.ac/oauth/authorize',
   tokenUrl: 'https://solved.ac/api/v4/oauth/token',
@@ -66,7 +69,7 @@ async function postToken(config: OAuthConfig, params: Record<string, string>, fe
   if (config.clientSecret) body.set('client_secret', config.clientSecret)
   const response = await fetchImpl(config.tokenUrl, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json', 'User-Agent': AppUserAgent },
     body,
     signal: AbortSignal.timeout(15_000),
   })
@@ -78,7 +81,12 @@ async function postToken(config: OAuthConfig, params: Record<string, string>, fe
     // 아래에서 원문을 보여 준다
   }
   if (!response.ok || !raw.access_token) {
-    const reason = raw.error ? `${raw.error}${raw.error_description ? ` (${raw.error_description})` : ''}` : text.replace(/\s+/g, ' ').slice(0, 200)
+    const challenged = /Just a moment|cf-chl|challenge-platform/.test(text)
+    const reason = raw.error
+      ? `${raw.error}${raw.error_description ? ` (${raw.error_description})` : ''}`
+      : challenged
+        ? `Cloudflare 봇 확인에 막혔습니다 (Ray ${/cRay: '([^']+)'/.exec(text)?.[1] ?? '?'}). solved.ac에 문의가 필요합니다`
+        : text.replace(/\s+/g, ' ').slice(0, 200)
     throw new Error(`토큰을 받지 못했습니다 : HTTP ${response.status} ${reason}`)
   }
   return {

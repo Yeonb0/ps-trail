@@ -106,6 +106,7 @@ async function getJson<T>(path: string, fetchImpl: typeof fetch): Promise<T> {
     signal: AbortSignal.timeout(TimeoutMs),
     headers: {
       Accept: 'application/json',
+      'User-Agent': 'PS-Trail/0.1.0 (VS Code extension; +https://github.com/Yeonb0/ps-trail)',
       'x-solvedac-language': 'ko',
       ...(AuthHeader ? { [AuthHeader.name]: AuthHeader.value } : {}),
     },
